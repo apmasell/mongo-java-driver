@@ -99,9 +99,7 @@ final class SyncOperationHelper {
     static <T> T withReadConnectionSource(final ReadBinding binding,
                                           final OperationContext operationContext,
                                           final CallableWithSource<T> callable) {
-        OperationContext serverSelectionOperationContext =
-                operationContext;
-        ConnectionSource source = binding.getReadConnectionSource(serverSelectionOperationContext);
+        ConnectionSource source = binding.getReadConnectionSource(operationContext);
         try {
             return callable.call(source, operationContext.withMinRoundTripTime(source.getServerDescription()));
         } finally {
@@ -129,17 +127,14 @@ final class SyncOperationHelper {
             final boolean wrapConnectionSourceException,
             final OperationContext operationContext,
             final ExecutionFunction<R> function) throws ResourceSupplierInternalException {
-        OperationContext serverSelectionOperationContext =
-                operationContext;
-
         return withSuppliedResource(
                 sourceFunction,
                 wrapConnectionSourceException,
-                serverSelectionOperationContext,
+                operationContext,
                 source -> withSuppliedResource(
                         source::getConnection,
                         wrapConnectionSourceException,
-                        serverSelectionOperationContext.withMinRoundTripTime(source.getServerDescription()),
+                        operationContext.withMinRoundTripTime(source.getServerDescription()),
                         connection -> function.apply(
                                 source,
                                 connection,

@@ -132,13 +132,6 @@ public class TimeoutContext {
     }
 
     /**
-     * Runs the runnable if the timeout is expired.
-     * @param onExpired the runnable to run
-     */
-    public void onExpired(final Runnable onExpired) {
-    }
-
-    /**
      * Returns the remaining {@code timeoutMS} if set or the {@code alternativeTimeoutMS}.
      * zero means infinite timeout.
      *
@@ -285,15 +278,6 @@ public class TimeoutContext {
                 minRoundTripTimeMS,
                 timeoutSettings,
                 maxTimeSupplier);
-    }
-
-    /**
-     * Returns the timeout context to use for the handshake process
-     *
-     * @return a new timeout context with the cached computed server selection timeout if available or this
-     */
-    public TimeoutContext withComputedServerSelectionTimeout() {
-        return this;
     }
 
     public TimeoutContext withMinRoundTripTimeMS(final long minRoundTripTimeMS) {
