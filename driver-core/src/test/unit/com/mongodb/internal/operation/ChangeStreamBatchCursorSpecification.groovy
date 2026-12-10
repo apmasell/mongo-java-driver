@@ -28,8 +28,6 @@ import org.bson.BsonInt32
 import org.bson.RawBsonDocument
 import spock.lang.Specification
 
-import java.util.concurrent.TimeUnit
-
 import static java.util.Collections.emptyList
 
 class ChangeStreamBatchCursorSpecification extends Specification {
