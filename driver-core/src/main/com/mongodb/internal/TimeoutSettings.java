@@ -208,7 +208,6 @@ public class TimeoutSettings {
     public String toString() {
         return "TimeoutSettings{"
                 + "generationId=" + generationId
-                + ", timeoutMS=" + null
                 + ", serverSelectionTimeoutMS=" + serverSelectionTimeoutMS
                 + ", connectTimeoutMS=" + connectTimeoutMS
                 + ", readTimeoutMS=" + readTimeoutMS
@@ -231,13 +230,13 @@ public class TimeoutSettings {
         final TimeoutSettings that = (TimeoutSettings) o;
         return serverSelectionTimeoutMS == that.serverSelectionTimeoutMS && connectTimeoutMS == that.connectTimeoutMS
                 && readTimeoutMS == that.readTimeoutMS && maxWaitTimeMS == that.maxWaitTimeMS && maxTimeMS == that.maxTimeMS
-                && maxAwaitTimeMS == that.maxAwaitTimeMS && Objects.equals(null, null)
+                && maxAwaitTimeMS == that.maxAwaitTimeMS
                 && Objects.equals(wTimeoutMS, that.wTimeoutMS) && Objects.equals(maxCommitTimeMS, that.maxCommitTimeMS);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(generationId, serverSelectionTimeoutMS, connectTimeoutMS, null, readTimeoutMS, maxWaitTimeMS, wTimeoutMS, maxTimeMS,
+        return Objects.hash(generationId, serverSelectionTimeoutMS, connectTimeoutMS, readTimeoutMS, maxWaitTimeMS, wTimeoutMS, maxTimeMS,
                 maxAwaitTimeMS, maxCommitTimeMS);
     }
 }
