@@ -37,7 +37,7 @@ import org.reactivestreams.Publisher;
 import reactor.core.publisher.Mono;
 
 import java.nio.ByteBuffer;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static com.mongodb.assertions.Assertions.notNull;
 import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeout;
@@ -73,7 +73,7 @@ public final class GridFSPublisherCreator {
     public static GridFSDownloadPublisherImpl createGridFSDownloadPublisher(
             final MongoCollection<Document> chunksCollection,
             @Nullable final ClientSession clientSession,
-            final Function<Timeout, GridFSFindPublisher> publisher) {
+            final Supplier<GridFSFindPublisher> publisher) {
         notNull("chunksCollection", chunksCollection);
         notNull("gridFSFileMono", publisher);
         return new GridFSDownloadPublisherImpl(clientSession, publisher, chunksCollection);
