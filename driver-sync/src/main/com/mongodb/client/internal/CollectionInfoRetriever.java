@@ -17,17 +17,16 @@
 package com.mongodb.client.internal;
 
 import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoDatabase;
 import org.bson.BsonDocument;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static com.mongodb.assertions.Assertions.notNull;
-import static com.mongodb.client.internal.TimeoutHelper.databaseWithTimeout;
 
 class CollectionInfoRetriever {
 
-    private static final String TIMEOUT_ERROR_MESSAGE = "Collection information retrieval exceeded the timeout limit.";
     private final MongoClient client;
 
     CollectionInfoRetriever(final MongoClient client) {
@@ -35,7 +34,8 @@ class CollectionInfoRetriever {
     }
 
     public List<BsonDocument> filter(final String databaseName, final BsonDocument filter) {
-        return databaseWithTimeout(client.getDatabase(databaseName), TIMEOUT_ERROR_MESSAGE, null)
+        final MongoDatabase database = client.getDatabase(databaseName);
+        return database
                 .listCollections(BsonDocument.class)
                 .filter(filter)
                 .into(new ArrayList<>());

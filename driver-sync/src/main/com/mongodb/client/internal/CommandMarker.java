@@ -34,7 +34,6 @@ import java.io.Closeable;
 import java.util.Map;
 
 import static com.mongodb.assertions.Assertions.assertNotNull;
-import static com.mongodb.client.internal.TimeoutHelper.databaseWithTimeout;
 import static com.mongodb.internal.capi.MongoCryptHelper.createMongocryptdClientSettings;
 import static com.mongodb.internal.capi.MongoCryptHelper.createProcessBuilder;
 import static com.mongodb.internal.capi.MongoCryptHelper.isMongocryptdSpawningDisabled;
@@ -42,7 +41,6 @@ import static com.mongodb.internal.capi.MongoCryptHelper.startProcess;
 
 @SuppressWarnings("UseOfProcessBuilder")
 class CommandMarker implements Closeable {
-    private static final String TIMEOUT_ERROR_MESSAGE = "Command marker exceeded the timeout limit.";
     @Nullable
     private final MongoClient client;
     @Nullable
@@ -121,7 +119,7 @@ class CommandMarker implements Closeable {
                 .withReadConcern(ReadConcern.DEFAULT)
                 .withReadPreference(ReadPreference.primary());
 
-        return databaseWithTimeout(mongoDatabase, TIMEOUT_ERROR_MESSAGE, null)
+        return mongoDatabase
                 .runCommand(markableCommand, RawBsonDocument.class);
     }
 }

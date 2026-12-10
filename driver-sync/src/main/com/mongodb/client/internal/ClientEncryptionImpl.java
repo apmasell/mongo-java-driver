@@ -55,7 +55,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 import static com.mongodb.assertions.Assertions.notNull;
-import static com.mongodb.client.internal.TimeoutHelper.collectionWithTimeout;
 import static com.mongodb.internal.VisibleForTesting.AccessModifier.PRIVATE;
 import static com.mongodb.internal.capi.MongoCryptHelper.validateRewrapManyDataKeyOptions;
 import static java.lang.String.format;
@@ -104,7 +103,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
     @Override
     public BsonBinary createDataKey(final String kmsProvider, final DataKeyOptions dataKeyOptions) {
         BsonDocument dataKeyDocument = crypt.createDataKey(kmsProvider, dataKeyOptions);
-        collectionWithTimeout(collection, "Data key insertion exceeded the timeout limit.", null).insertOne(dataKeyDocument);
+        collection.insertOne(dataKeyDocument);
         return dataKeyDocument.getBinary("_id");
     }
 
