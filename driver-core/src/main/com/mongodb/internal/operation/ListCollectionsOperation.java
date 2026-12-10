@@ -164,13 +164,6 @@ public class ListCollectionsOperation<T> implements ReadOperationCursor<T> {
         return timeoutMode;
     }
 
-    public ListCollectionsOperation<T> timeoutMode(@Nullable final TimeoutMode timeoutMode) {
-        if (timeoutMode != null) {
-            this.timeoutMode = timeoutMode;
-        }
-        return this;
-    }
-
     @Override
     public String getCommandName() {
         return COMMAND_NAME;

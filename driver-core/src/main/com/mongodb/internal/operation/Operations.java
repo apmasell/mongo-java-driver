@@ -21,8 +21,8 @@ import com.mongodb.MongoNamespace;
 import com.mongodb.ReadConcern;
 import com.mongodb.ReadPreference;
 import com.mongodb.WriteConcern;
+import com.mongodb.assertions.Assertions;
 import com.mongodb.bulk.BulkWriteResult;
-import com.mongodb.client.cursor.TimeoutMode;
 import com.mongodb.client.model.BulkWriteOptions;
 import com.mongodb.client.model.ClusteredIndexOptions;
 import com.mongodb.client.model.Collation;
@@ -314,12 +314,12 @@ public final class Operations<T> {
     }
 
     public <R> ReadOperationExplainable<R> aggregate(final List<? extends Bson> pipeline, final Class<R> resultClass,
-            @Nullable final TimeoutMode timeoutMode, @Nullable final Integer batchSize,
+            @Nullable final Integer batchSize,
             final Collation collation, @Nullable final Bson hint, @Nullable final String hintString,
             final BsonValue comment, final Bson variables, final Boolean allowDiskUse, final AggregationLevel aggregationLevel,
             final Document overridingCommandOptions) {
-        return new AggregateOperation<>(assertNotNull(namespace),
-                assertNotNull(toBsonDocumentList(pipeline)), codecRegistry.get(resultClass), aggregationLevel,
+        return new AggregateOperation<>(Assertions.assertNotNull(namespace),
+                Assertions.assertNotNull(toBsonDocumentList(pipeline)), codecRegistry.get(resultClass), aggregationLevel,
                 maxAdaptiveRetriesSetting)
                 .retryReads(retryReads)
                 .allowDiskUse(allowDiskUse)
@@ -328,16 +328,15 @@ public final class Operations<T> {
                 .hint(hint != null ? toBsonDocument(hint) : (hintString != null ? new BsonString(hintString) : null))
                 .comment(comment)
                 .let(toBsonDocument(variables))
-                .timeoutMode(timeoutMode)
                 .overridingCommandOptions(encodeOverridingCommandOptions(overridingCommandOptions));
     }
 
-    public ReadOperationSimple<Void>  aggregateToCollection(final List<? extends Bson> pipeline, @Nullable final TimeoutMode timeoutMode,
+    public ReadOperationSimple<Void>  aggregateToCollection(final List<? extends Bson> pipeline,
             final Boolean allowDiskUse, final Boolean bypassDocumentValidation, final Collation collation, @Nullable final Bson hint,
             @Nullable final String hintString, final BsonValue comment, final Bson variables, final AggregationLevel aggregationLevel,
             final Document overridingCommandOptions) {
-        return new AggregateToCollectionOperation(assertNotNull(namespace),
-                assertNotNull(toBsonDocumentList(pipeline)), readConcern, writeConcern, aggregationLevel,
+        return new AggregateToCollectionOperation(Assertions.assertNotNull(namespace),
+                Assertions.assertNotNull(toBsonDocumentList(pipeline)), readConcern, writeConcern, aggregationLevel,
                 isRetryWrites(), maxAdaptiveRetriesSetting)
                 .allowDiskUse(allowDiskUse)
                 .bypassDocumentValidation(bypassDocumentValidation)
@@ -345,7 +344,6 @@ public final class Operations<T> {
                 .hint(hint != null ? toBsonDocument(hint) : (hintString != null ? new BsonString(hintString) : null))
                 .comment(comment)
                 .let(toBsonDocument(variables))
-                .timeoutMode(timeoutMode)
                 .overridingCommandOptions(encodeOverridingCommandOptions(overridingCommandOptions));
     }
 
@@ -767,15 +765,14 @@ public final class Operations<T> {
 
     public <R> ReadOperationCursor<R> listCollections(final String databaseName, final Class<R> resultClass,
             final Bson filter, final boolean collectionNamesOnly, final boolean authorizedCollections, @Nullable final Integer batchSize,
-            final BsonValue comment, @Nullable final TimeoutMode timeoutMode) {
+            final BsonValue comment) {
         return new ListCollectionsOperation<>(databaseName, codecRegistry.get(resultClass), maxAdaptiveRetriesSetting)
                 .retryReads(retryReads)
                 .filter(toBsonDocument(filter))
                 .nameOnly(collectionNamesOnly)
                 .authorizedCollections(authorizedCollections)
                 .batchSize(batchSize == null ? 0 : batchSize)
-                .comment(comment)
-                .timeoutMode(timeoutMode);
+                .comment(comment);
     }
 
     public <R> ReadOperationCursor<R> listDatabases(final Class<R> resultClass, final Bson filter,
@@ -790,14 +787,13 @@ public final class Operations<T> {
     }
 
     public <R> ReadOperationCursor<R> listIndexes(final Class<R> resultClass, @Nullable final Integer batchSize,
-            final BsonValue comment, @Nullable final TimeoutMode timeoutMode) {
+            final BsonValue comment) {
         return new ListIndexesOperation<>(assertNotNull(namespace),
                 codecRegistry.get(resultClass),
                 maxAdaptiveRetriesSetting)
                 .retryReads(retryReads)
                 .batchSize(batchSize == null ? 0 : batchSize)
-                .comment(comment)
-                .timeoutMode(timeoutMode);
+                .comment(comment);
     }
 
     public <R> ReadOperationCursor<R> changeStream(final FullDocument fullDocument,
