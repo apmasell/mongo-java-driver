@@ -87,7 +87,7 @@ public final class GridFSUploadPublisherImpl implements GridFSUploadPublisher<Vo
         this.chunkSizeBytes = chunkSizeBytes;
         this.metadata = metadata;
         this.source = source;
-        this.timeoutMs = filesCollection.getTimeout(MILLISECONDS);
+        this.timeoutMs = null;
     }
 
     @Override

@@ -120,7 +120,7 @@ public final class GridFSBucketImpl implements GridFSBucket {
 
     @Override
     public Long getTimeout(final TimeUnit timeUnit) {
-        Long timeoutMS = filesCollection.getTimeout(MILLISECONDS);
+        Long timeoutMS = null;
         return timeoutMS == null ? null : notNull("timeUnit", timeUnit).convert(timeoutMS, MILLISECONDS);
     }
 

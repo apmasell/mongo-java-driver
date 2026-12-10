@@ -41,7 +41,6 @@ import static com.mongodb.assertions.Assertions.notNull;
 import static com.mongodb.internal.TimeoutContext.startTimeout;
 import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeout;
 import static java.lang.String.format;
-import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 /**
  * <p>This class is not part of the public API and may be removed or changed at any time</p>
@@ -63,7 +62,7 @@ public class GridFSDownloadPublisherImpl implements GridFSDownloadPublisher {
         this.clientSession = clientSession;
         this.gridFSFileMono = notNull("gridFSFilePublisherCreator", gridFSFilePublisherCreator);
         this.chunksCollection = notNull("chunksCollection", chunksCollection);
-        this.timeoutMs = chunksCollection.getTimeout(MILLISECONDS);
+        this.timeoutMs = null;
     }
 
     @Override
