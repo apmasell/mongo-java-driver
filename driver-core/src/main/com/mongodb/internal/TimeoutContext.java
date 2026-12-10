@@ -15,7 +15,6 @@
  */
 package com.mongodb.internal;
 
-import com.mongodb.MongoOperationTimeoutException;
 import com.mongodb.internal.connection.CommandMessage;
 import com.mongodb.internal.time.StartTime;
 import com.mongodb.internal.time.Timeout;
@@ -43,17 +42,6 @@ public class TimeoutContext {
     private final MaxTimeSupplier maxTimeSupplier;
     private final boolean isMaintenanceContext;
     private final long minRoundTripTimeMS;
-
-    public static MongoOperationTimeoutException createMongoTimeoutException(final Throwable cause) {
-        return createMongoTimeoutException(DEFAULT_TIMEOUT_MESSAGE, cause);
-    }
-
-    public static MongoOperationTimeoutException createMongoTimeoutException(final String message, @Nullable final Throwable cause) {
-        if (cause instanceof MongoOperationTimeoutException) {
-            return (MongoOperationTimeoutException) cause;
-        }
-        return new MongoOperationTimeoutException(message, cause);
-    }
 
     public static TimeoutContext createMaintenanceTimeoutContext(final TimeoutSettings timeoutSettings) {
         return new TimeoutContext(true, timeoutSettings);
