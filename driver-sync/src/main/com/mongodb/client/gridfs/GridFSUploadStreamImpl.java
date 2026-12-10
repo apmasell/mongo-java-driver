@@ -20,8 +20,6 @@ import com.mongodb.MongoGridFSException;
 import com.mongodb.client.ClientSession;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.gridfs.model.GridFSFile;
-import com.mongodb.internal.TimeoutContext;
-import com.mongodb.internal.time.Timeout;
 import com.mongodb.lang.Nullable;
 import org.bson.BsonBinary;
 import org.bson.BsonDocument;
@@ -145,7 +143,6 @@ final class GridFSUploadStreamImpl extends GridFSUploadStream {
     }
 
     private void checkTimeout() {
-        Timeout.onExistsAndExpired(null, () -> TimeoutContext.throwMongoTimeoutException(TIMEOUT_MESSAGE));
     }
 
     @Override

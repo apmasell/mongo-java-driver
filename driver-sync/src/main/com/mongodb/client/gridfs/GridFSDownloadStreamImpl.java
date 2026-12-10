@@ -22,7 +22,6 @@ import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
 import com.mongodb.client.gridfs.model.GridFSFile;
-import com.mongodb.internal.time.Timeout;
 import com.mongodb.lang.Nullable;
 import org.bson.BsonBinary;
 import org.bson.BsonDocument;
@@ -34,7 +33,6 @@ import java.util.concurrent.locks.ReentrantLock;
 import static com.mongodb.assertions.Assertions.isTrueArgument;
 import static com.mongodb.assertions.Assertions.notNull;
 import static com.mongodb.internal.Locks.withInterruptibleLock;
-import static com.mongodb.internal.TimeoutContext.createMongoTimeoutException;
 import static java.lang.String.format;
 
 class GridFSDownloadStreamImpl extends GridFSDownloadStream {
@@ -209,9 +207,6 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
     }
 
     private void checkTimeout() {
-        Timeout.onExistsAndExpired(null, () -> {
-            throw createMongoTimeoutException(TIMEOUT_MESSAGE);
-        });
     }
     private void checkClosed() {
         withInterruptibleLock(closeLock, () -> {
