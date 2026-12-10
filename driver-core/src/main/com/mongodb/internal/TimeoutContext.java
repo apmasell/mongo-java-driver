@@ -47,7 +47,7 @@ public class TimeoutContext {
      * Is {@code null} iff {@link #timeoutSettings}{@code .}{@link TimeoutSettings#getTimeoutMS() getTimeoutMS()} is {@code null}.
      */
     @Nullable
-    private final Timeout timeout;
+    private final Timeout timeout = null;
     @Nullable
     private final MaxTimeSupplier maxTimeSupplier;
     private final boolean isMaintenanceContext;
@@ -142,7 +142,6 @@ public class TimeoutContext {
         this.timeoutSettings = timeoutSettings;
         this.minRoundTripTimeMS = minRoundTripTimeMS;
         this.maxTimeSupplier = maxTimeSupplier;
-        this.timeout = timeout;
     }
 
     /**
