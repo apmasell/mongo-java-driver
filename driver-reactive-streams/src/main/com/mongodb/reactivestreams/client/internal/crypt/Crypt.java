@@ -136,7 +136,7 @@ public class Crypt implements Closeable {
         if (bypassAutoEncryption) {
             return Mono.fromCallable(() -> command);
         }
-        return executeStateMachine(() -> mongoCrypt.createEncryptionContext(databaseName, command), databaseName, null);
+        return executeStateMachine(() -> mongoCrypt.createEncryptionContext(databaseName, command), databaseName);
     }
 
     /**
@@ -146,7 +146,7 @@ public class Crypt implements Closeable {
      */
     public Mono<RawBsonDocument> decrypt(final RawBsonDocument commandResponse) {
         notNull("commandResponse", commandResponse);
-        return executeStateMachine(() -> mongoCrypt.createDecryptionContext(commandResponse), null)
+        return executeStateMachine(() -> mongoCrypt.createDecryptionContext(commandResponse))
                 .onErrorMap(Exception.class, Crypt::wrapInClientException);
     }
 
@@ -156,7 +156,7 @@ public class Crypt implements Closeable {
      * @param kmsProvider the KMS provider to create the data key for
      * @param options     the data key options
      */
-    public Mono<RawBsonDocument> createDataKey(final String kmsProvider, final DataKeyOptions options, @Nullable final Timeout operationTimeout) {
+    public Mono<RawBsonDocument> createDataKey(final String kmsProvider, final DataKeyOptions options) {
         notNull("kmsProvider", kmsProvider);
         notNull("options", options);
         return executeStateMachine(() ->
@@ -165,7 +165,7 @@ public class Crypt implements Closeable {
                                                     .keyAltNames(options.getKeyAltNames())
                                                     .masterKey(options.getMasterKey())
                                                     .keyMaterial(options.getKeyMaterial())
-                                                    .build()), operationTimeout);
+                                                    .build()));
     }
 
     /**
@@ -176,8 +176,7 @@ public class Crypt implements Closeable {
      */
     public Mono<BsonBinary> encryptExplicitly(final BsonValue value, final EncryptOptions options) {
         return executeStateMachine(() ->
-            mongoCrypt.createExplicitEncryptionContext(new BsonDocument("v", value), asMongoExplicitEncryptOptions(options)),
-                null)
+            mongoCrypt.createExplicitEncryptionContext(new BsonDocument("v", value), asMongoExplicitEncryptOptions(options)))
                 .map(result -> result.getBinary("v"));
     }
 
@@ -192,7 +191,7 @@ public class Crypt implements Closeable {
      */
     public Mono<BsonDocument> encryptExpression(final BsonDocument expression, final EncryptOptions options) {
         return executeStateMachine(() ->
-                mongoCrypt.createEncryptExpressionContext(new BsonDocument("v", expression), asMongoExplicitEncryptOptions(options)), null
+                mongoCrypt.createEncryptExpressionContext(new BsonDocument("v", expression), asMongoExplicitEncryptOptions(options))
         ).map(result -> result.getDocument("v"));
     }
 
@@ -202,7 +201,7 @@ public class Crypt implements Closeable {
      * @param value the encrypted value
      */
     public Mono<BsonValue> decryptExplicitly(final BsonBinary value) {
-        return executeStateMachine(() -> mongoCrypt.createExplicitDecryptionContext(new BsonDocument("v", value)), null)
+        return executeStateMachine(() -> mongoCrypt.createExplicitDecryptionContext(new BsonDocument("v", value)))
                 .map(result -> result.get("v"));
     }
 
@@ -220,7 +219,7 @@ public class Crypt implements Closeable {
                                 .builder()
                                 .provider(options.getProvider())
                                 .masterKey(options.getMasterKey())
-                                .build()), null
+                                .build())
         );
     }
 
@@ -239,16 +238,15 @@ public class Crypt implements Closeable {
         }
     }
 
-    private Mono<RawBsonDocument> executeStateMachine(final Supplier<MongoCryptContext> cryptContextSupplier,
-                                                      @Nullable final Timeout operationTimeout) {
-        return executeStateMachine(cryptContextSupplier, null, operationTimeout);
+    private Mono<RawBsonDocument> executeStateMachine(final Supplier<MongoCryptContext> cryptContextSupplier) {
+        return executeStateMachine(cryptContextSupplier, null);
     }
 
     private Mono<RawBsonDocument> executeStateMachine(final Supplier<MongoCryptContext> cryptContextSupplier,
-                                                      @Nullable final String databaseName, @Nullable final Timeout operationTimeout) {
+                                                      @Nullable final String databaseName) {
         try {
             MongoCryptContext cryptContext = cryptContextSupplier.get();
-            return Mono.<RawBsonDocument>create(sink -> executeStateMachineWithSink(cryptContext, databaseName, sink, operationTimeout))
+            return Mono.<RawBsonDocument>create(sink -> executeStateMachineWithSink(cryptContext, databaseName, sink, null))
                     .onErrorMap(Exception.class, Crypt::wrapInClientException)
                     .doFinally(s -> cryptContext.close());
         } catch (MongoCryptException e) {
