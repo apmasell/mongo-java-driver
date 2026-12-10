@@ -36,7 +36,7 @@ public class TimeoutSettings {
     private final long serverSelectionTimeoutMS;
     private final long connectTimeoutMS;
     @Nullable
-    private final Long timeoutMS;
+    private final Long timeoutMS = null;
 
     // Deprecated configuration timeout options
     private final long readTimeoutMS; // aka socketTimeoutMS
@@ -113,7 +113,6 @@ public class TimeoutSettings {
         this.generationId = generationId;
         this.serverSelectionTimeoutMS = serverSelectionTimeoutMS;
         this.connectTimeoutMS = connectTimeoutMS;
-        this.timeoutMS = timeoutMS;
         this.maxAwaitTimeMS = maxAwaitTimeMS;
         this.readTimeoutMS = readTimeoutMS;
         this.maxTimeMS = maxTimeMS;
