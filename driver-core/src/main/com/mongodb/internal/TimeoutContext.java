@@ -43,10 +43,6 @@ public class TimeoutContext {
     private final boolean isMaintenanceContext;
     private final long minRoundTripTimeMS;
 
-    public static TimeoutContext createMaintenanceTimeoutContext(final TimeoutSettings timeoutSettings) {
-        return new TimeoutContext(true, timeoutSettings);
-    }
-
     public static TimeoutContext createTimeoutContext(final ClientSession session, final TimeoutSettings timeoutSettings) {
         TimeoutContext sessionTimeoutContext = session.getTimeoutContext();
 
