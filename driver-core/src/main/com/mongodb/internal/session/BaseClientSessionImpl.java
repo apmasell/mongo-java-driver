@@ -232,15 +232,9 @@ public class BaseClientSessionImpl implements ClientSession {
     }
 
     protected TimeoutSettings getTimeoutSettings(final TransactionOptions transactionOptions, final TimeoutSettings timeoutSettings) {
-        Long transactionTimeoutMS = null;
-        Long defaultTimeoutMS = null;
-
-        Long timeoutMS = transactionTimeoutMS != null ? transactionTimeoutMS
-                : defaultTimeoutMS != null ? defaultTimeoutMS : null;
-
         return timeoutSettings
                 .withMaxCommitMS(transactionOptions.getMaxCommitTime(MILLISECONDS))
-                .withTimeout(timeoutMS, MILLISECONDS);
+                .withTimeout(MILLISECONDS);
     }
 
     @Override
