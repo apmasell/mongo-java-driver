@@ -241,7 +241,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
                             // It is crucial to set the `dataKeyMightBeCreated` flag either immediately before calling `createDataKey`,
                             // or after that in a `finally` block.
                             dataKeyMightBeCreated.set(true);
-                            BsonBinary dataKeyId = createDataKey(kmsProvider, dataKeyOptions, null);
+                            BsonBinary dataKeyId = createDataKey(kmsProvider, dataKeyOptions);
                             field.put(keyIdBsonKey, dataKeyId);
                         });
                 database.createCollection(collectionName,
