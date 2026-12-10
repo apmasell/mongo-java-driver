@@ -233,8 +233,7 @@ public class BaseClientSessionImpl implements ClientSession {
 
     protected TimeoutSettings getTimeoutSettings(final TransactionOptions transactionOptions, final TimeoutSettings timeoutSettings) {
         return timeoutSettings
-                .withMaxCommitMS(transactionOptions.getMaxCommitTime(MILLISECONDS))
-                .withTimeout(MILLISECONDS);
+                .withMaxCommitMS(transactionOptions.getMaxCommitTime(MILLISECONDS));
     }
 
     @Override

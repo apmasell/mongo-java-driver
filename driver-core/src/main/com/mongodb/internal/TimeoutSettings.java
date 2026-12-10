@@ -29,7 +29,7 @@ import static com.mongodb.assertions.Assertions.isTrueArgument;
  * <p>Includes all client based timeouts</p>
  */
 public class TimeoutSettings {
-    private final long generationId;
+    private final long generationId = -1;
     private final long serverSelectionTimeoutMS;
     private final long connectTimeoutMS;
 
@@ -84,7 +84,6 @@ public class TimeoutSettings {
         isTrueArgument("maxTimeMS must be >= 0", maxTimeMS >= 0);
         isTrueArgument("maxCommitTimeMS must be >= 0", maxCommitTimeMS == null || maxCommitTimeMS >= 0);
 
-        this.generationId = generationId;
         this.serverSelectionTimeoutMS = serverSelectionTimeoutMS;
         this.connectTimeoutMS = connectTimeoutMS;
         this.maxAwaitTimeMS = maxAwaitTimeMS;
