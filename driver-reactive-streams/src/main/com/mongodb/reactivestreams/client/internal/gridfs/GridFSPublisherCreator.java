@@ -17,12 +17,10 @@
 package com.mongodb.reactivestreams.client.internal.gridfs;
 
 import com.mongodb.MongoGridFSException;
-import com.mongodb.client.cursor.TimeoutMode;
 import com.mongodb.client.gridfs.model.GridFSDownloadOptions;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.gridfs.model.GridFSUploadOptions;
 import com.mongodb.client.result.UpdateResult;
-import com.mongodb.internal.time.Timeout;
 import com.mongodb.lang.Nullable;
 import com.mongodb.reactivestreams.client.ClientSession;
 import com.mongodb.reactivestreams.client.FindPublisher;
@@ -40,7 +38,6 @@ import java.nio.ByteBuffer;
 import java.util.function.Supplier;
 
 import static com.mongodb.assertions.Assertions.notNull;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeout;
 import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeoutMono;
 import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeoutDeferred;
 import static java.lang.String.format;
@@ -90,15 +87,6 @@ public final class GridFSPublisherCreator {
     public static GridFSFindPublisher createGridFSFindPublisher(
             final MongoCollection<GridFSFile> filesCollection,
             @Nullable final ClientSession clientSession,
-            @Nullable final Bson filter,
-            @Nullable final Timeout timeout) {
-        notNull("filesCollection", filesCollection);
-        return new GridFSFindPublisherImpl(createFindPublisher(filesCollection, clientSession, filter, timeout));
-    }
-
-    public static GridFSFindPublisher createGridFSFindPublisher(
-            final MongoCollection<GridFSFile> filesCollection,
-            @Nullable final ClientSession clientSession,
             final String filename,
             final GridFSDownloadOptions options) {
         notNull("filesCollection", filesCollection);
@@ -119,28 +107,6 @@ public final class GridFSPublisherCreator {
         return createGridFSFindPublisher(filesCollection, clientSession, new Document("filename", filename))
                 .skip(skip)
                 .sort(new Document("uploadDate", sort));
-    }
-
-    public static FindPublisher<GridFSFile> createFindPublisher(
-            final MongoCollection<GridFSFile> filesCollection,
-            @Nullable final ClientSession clientSession,
-            @Nullable final Bson filter,
-            @Nullable final Timeout timeout) {
-        notNull("filesCollection", filesCollection);
-        FindPublisher<GridFSFile> publisher;
-        if (clientSession == null) {
-            publisher = collectionWithTimeout(filesCollection, timeout).find();
-        } else {
-            publisher = collectionWithTimeout(filesCollection, timeout).find(clientSession);
-        }
-
-        if (filter != null) {
-            publisher = publisher.filter(filter);
-        }
-        if (timeout != null) {
-            publisher.timeoutMode(TimeoutMode.CURSOR_LIFETIME);
-        }
-        return publisher;
     }
 
     public static FindPublisher<GridFSFile> createFindPublisher(

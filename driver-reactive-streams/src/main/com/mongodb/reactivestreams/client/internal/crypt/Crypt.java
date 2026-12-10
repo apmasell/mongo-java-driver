@@ -129,14 +129,14 @@ public class Crypt implements Closeable {
      * @param databaseName the namespace
      * @param command      the unencrypted command
      */
-    public Mono<RawBsonDocument> encrypt(final String databaseName, final RawBsonDocument command, @Nullable final Timeout operationTimeout) {
+    public Mono<RawBsonDocument> encrypt(final String databaseName, final RawBsonDocument command) {
         notNull("databaseName", databaseName);
         notNull("command", command);
 
         if (bypassAutoEncryption) {
             return Mono.fromCallable(() -> command);
         }
-        return executeStateMachine(() -> mongoCrypt.createEncryptionContext(databaseName, command), databaseName, operationTimeout);
+        return executeStateMachine(() -> mongoCrypt.createEncryptionContext(databaseName, command), databaseName, null);
     }
 
     /**
@@ -144,9 +144,9 @@ public class Crypt implements Closeable {
      *
      * @param commandResponse the encrypted command response
      */
-    public Mono<RawBsonDocument> decrypt(final RawBsonDocument commandResponse, @Nullable final Timeout timeout) {
+    public Mono<RawBsonDocument> decrypt(final RawBsonDocument commandResponse) {
         notNull("commandResponse", commandResponse);
-        return executeStateMachine(() -> mongoCrypt.createDecryptionContext(commandResponse), timeout)
+        return executeStateMachine(() -> mongoCrypt.createDecryptionContext(commandResponse), null)
                 .onErrorMap(Exception.class, Crypt::wrapInClientException);
     }
 
@@ -174,10 +174,10 @@ public class Crypt implements Closeable {
      * @param value   the value to encrypt
      * @param options the options
      */
-    public Mono<BsonBinary> encryptExplicitly(final BsonValue value, final EncryptOptions options, @Nullable final Timeout operationTimeout) {
+    public Mono<BsonBinary> encryptExplicitly(final BsonValue value, final EncryptOptions options) {
         return executeStateMachine(() ->
             mongoCrypt.createExplicitEncryptionContext(new BsonDocument("v", value), asMongoExplicitEncryptOptions(options)),
-                operationTimeout)
+                null)
                 .map(result -> result.getBinary("v"));
     }
 
@@ -187,12 +187,12 @@ public class Crypt implements Closeable {
      * @param expression the Match Expression or Aggregate Expression
      * @param options    the options
      * @return the encrypted expression
-     * @since 4.9
      * @mongodb.server.release 6.2
+     * @since 4.9
      */
-    public Mono<BsonDocument> encryptExpression(final BsonDocument expression, final EncryptOptions options, @Nullable final Timeout operationTimeout) {
+    public Mono<BsonDocument> encryptExpression(final BsonDocument expression, final EncryptOptions options) {
         return executeStateMachine(() ->
-                mongoCrypt.createEncryptExpressionContext(new BsonDocument("v", expression), asMongoExplicitEncryptOptions(options)), operationTimeout
+                mongoCrypt.createEncryptExpressionContext(new BsonDocument("v", expression), asMongoExplicitEncryptOptions(options)), null
         ).map(result -> result.getDocument("v"));
     }
 
@@ -201,25 +201,26 @@ public class Crypt implements Closeable {
      *
      * @param value the encrypted value
      */
-    public Mono<BsonValue> decryptExplicitly(final BsonBinary value, @Nullable final Timeout operationTimeout) {
-        return executeStateMachine(() -> mongoCrypt.createExplicitDecryptionContext(new BsonDocument("v", value)), operationTimeout)
+    public Mono<BsonValue> decryptExplicitly(final BsonBinary value) {
+        return executeStateMachine(() -> mongoCrypt.createExplicitDecryptionContext(new BsonDocument("v", value)), null)
                 .map(result -> result.get("v"));
     }
 
     /**
      * Rewrap data key
-     * @param filter the filter
+     *
+     * @param filter  the filter
      * @param options the rewrap many data key options
      * @return the decrypted value
      */
-    public Mono<RawBsonDocument> rewrapManyDataKey(final BsonDocument filter, final RewrapManyDataKeyOptions options, @Nullable final Timeout operationTimeout) {
+    public Mono<RawBsonDocument> rewrapManyDataKey(final BsonDocument filter, final RewrapManyDataKeyOptions options) {
         return executeStateMachine(() ->
                 mongoCrypt.createRewrapManyDatakeyContext(filter,
                         MongoRewrapManyDataKeyOptions
                                 .builder()
                                 .provider(options.getProvider())
                                 .masterKey(options.getMasterKey())
-                                .build()), operationTimeout
+                                .build()), null
         );
     }
 
