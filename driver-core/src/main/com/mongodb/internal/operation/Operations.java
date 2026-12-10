@@ -285,8 +285,7 @@ public final class Operations<T> {
                 .max(toBsonDocument(options.getMax()))
                 .returnKey(options.isReturnKey())
                 .showRecordId(options.isShowRecordId())
-                .allowDiskUse(options.isAllowDiskUse())
-                .timeoutMode(options.getTimeoutMode());
+                .allowDiskUse(options.isAllowDiskUse());
 
         if (options.getHint() != null) {
             operation.hint(toBsonDocument(options.getHint()));

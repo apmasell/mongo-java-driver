@@ -18,7 +18,6 @@ package com.mongodb.internal.operation;
 
 import com.mongodb.MongoException;
 import com.mongodb.ReadPreference;
-import com.mongodb.client.cursor.TimeoutMode;
 import com.mongodb.connection.ConnectionDescription;
 import com.mongodb.internal.TimeoutContext;
 import com.mongodb.internal.VisibleForTesting;
@@ -372,7 +371,6 @@ final class SyncOperationHelper {
     }
 
     static <T> BatchCursor<T> cursorDocumentToBatchCursor(
-            final TimeoutMode timeoutMode,
             final BsonDocument cursorDocument,
             final int batchSize,
             final Decoder<T> decoder,
@@ -383,7 +381,7 @@ final class SyncOperationHelper {
             final OperationContext operationContext,
             final boolean retryReads,
             @Nullable final Integer maxAdaptiveRetriesSetting) {
-        return new CommandBatchCursor<>(timeoutMode, 0, operationContext, new CommandCursor<>(
+        return new CommandBatchCursor<>(0, operationContext, new CommandCursor<>(
                 cursorDocument, batchSize, decoder, comment, source, connection, retryReads, maxAdaptiveRetriesSetting
         ));
 

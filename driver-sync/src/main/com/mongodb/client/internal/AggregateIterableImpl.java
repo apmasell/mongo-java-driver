@@ -23,7 +23,6 @@ import com.mongodb.ReadPreference;
 import com.mongodb.WriteConcern;
 import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.ClientSession;
-import com.mongodb.client.cursor.TimeoutMode;
 import com.mongodb.client.model.Collation;
 import com.mongodb.internal.TimeoutSettings;
 import com.mongodb.internal.client.model.AggregationLevel;
@@ -217,7 +216,6 @@ class AggregateIterableImpl<TDocument, TResult> extends MongoIterableImpl<TResul
     public ReadOperationCursor<TResult> asReadOperation() {
         MongoNamespace outNamespace = getOutNamespace();
         if (outNamespace != null) {
-            validateTimeoutMode();
             getExecutor().execute(
                     operations.aggregateToCollection(pipeline, allowDiskUse,
                             bypassDocumentValidation, collation, hint, hintString, comment, variables, aggregationLevel,
@@ -292,12 +290,5 @@ class AggregateIterableImpl<TDocument, TResult> extends MongoIterableImpl<TResul
         }
 
         return null;
-    }
-
-    private void validateTimeoutMode() {
-        if (null == TimeoutMode.ITERATION) {
-            throw new IllegalArgumentException("Aggregations that output to a collection do not support the ITERATION value for the "
-                    + "timeoutMode option.");
-        }
     }
 }
