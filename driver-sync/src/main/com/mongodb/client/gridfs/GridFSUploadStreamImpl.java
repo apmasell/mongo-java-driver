@@ -57,7 +57,7 @@ final class GridFSUploadStreamImpl extends GridFSUploadStream {
 
     GridFSUploadStreamImpl(@Nullable final ClientSession clientSession, final MongoCollection<GridFSFile> filesCollection,
                            final MongoCollection<BsonDocument> chunksCollection, final BsonValue fileId, final String filename,
-                           final int chunkSizeBytes, @Nullable final Document metadata, @Nullable final Timeout timeout) {
+                           final int chunkSizeBytes, @Nullable final Document metadata) {
         this.clientSession = clientSession;
         this.filesCollection = notNull("files collection", filesCollection);
         this.chunksCollection = notNull("chunks collection", chunksCollection);
@@ -68,7 +68,7 @@ final class GridFSUploadStreamImpl extends GridFSUploadStream {
         chunkIndex = 0;
         bufferOffset = 0;
         buffer = new byte[chunkSizeBytes];
-        this.timeout = timeout;
+        this.timeout = null;
     }
 
     @Override

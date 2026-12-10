@@ -68,7 +68,7 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
     private boolean closed = false;
 
     GridFSDownloadStreamImpl(@Nullable final ClientSession clientSession, final GridFSFile fileInfo,
-                             final MongoCollection<BsonDocument> chunksCollection, @Nullable final Timeout timeout) {
+                             final MongoCollection<BsonDocument> chunksCollection) {
         this.clientSession = clientSession;
         this.fileInfo = notNull("file information", fileInfo);
         this.chunksCollection = notNull("chunks collection",  chunksCollection);
@@ -77,7 +77,7 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
         length = fileInfo.getLength();
         chunkSizeInBytes = fileInfo.getChunkSize();
         numberOfChunks = (int) Math.ceil((double) length / chunkSizeInBytes);
-        this.timeout = timeout;
+        this.timeout = null;
     }
 
     @Override
