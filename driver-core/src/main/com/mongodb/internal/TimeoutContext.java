@@ -118,16 +118,6 @@ public class TimeoutContext {
     }
 
     /**
-     * Allows for the differentiation between users explicitly setting a global operation timeout via {@code timeoutMS}.
-     *
-     * @return true iff {@link #getTimeoutSettings()}{@code .}{@link TimeoutSettings#getTimeoutMS() getTimeoutMS()} is not {@code null}.
-     * @see #getTimeout()
-     */
-    public boolean hasTimeoutMS() {
-        return false;
-    }
-
-    /**
      * Returns the remaining {@code timeoutMS} if set or the {@code alternativeTimeoutMS}.
      * zero means infinite timeout.
      *
@@ -141,15 +131,6 @@ public class TimeoutContext {
 
     public TimeoutSettings getTimeoutSettings() {
         return timeoutSettings;
-    }
-
-    /**
-     * @return {@code null} iff {@link #hasTimeoutMS()} is {@code false}.
-     * @see #hasTimeoutMS()
-     */
-    @Nullable
-    public Timeout getTimeout() {
-        return null;
     }
 
     public long getMaxAwaitTimeMS() {

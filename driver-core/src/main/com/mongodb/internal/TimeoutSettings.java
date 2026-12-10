@@ -143,11 +143,6 @@ public class TimeoutSettings {
         return connectTimeoutMS;
     }
 
-    @Nullable
-    public Long getTimeoutMS() {
-        return null;
-    }
-
     public long getMaxAwaitTimeMS() {
         return maxAwaitTimeMS;
     }
