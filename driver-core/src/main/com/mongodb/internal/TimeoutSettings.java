@@ -177,8 +177,7 @@ public class TimeoutSettings {
     @Override
     public String toString() {
         return "TimeoutSettings{"
-                + "generationId=" + (long) -1
-                + ", serverSelectionTimeoutMS=" + serverSelectionTimeoutMS
+                + "serverSelectionTimeoutMS=" + serverSelectionTimeoutMS
                 + ", connectTimeoutMS=" + connectTimeoutMS
                 + ", readTimeoutMS=" + readTimeoutMS
                 + ", maxWaitTimeMS=" + maxWaitTimeMS
@@ -206,7 +205,7 @@ public class TimeoutSettings {
 
     @Override
     public int hashCode() {
-        return Objects.hash((long) -1, serverSelectionTimeoutMS, connectTimeoutMS, readTimeoutMS, maxWaitTimeMS, wTimeoutMS, maxTimeMS,
+        return Objects.hash(serverSelectionTimeoutMS, connectTimeoutMS, readTimeoutMS, maxWaitTimeMS, wTimeoutMS, maxTimeMS,
                 maxAwaitTimeMS, maxCommitTimeMS);
     }
 }
