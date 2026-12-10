@@ -35,7 +35,6 @@ import static com.mongodb.assertions.Assertions.notNull;
 import static com.mongodb.internal.Locks.withInterruptibleLock;
 
 final class GridFSUploadStreamImpl extends GridFSUploadStream {
-    public static final String TIMEOUT_MESSAGE = "The GridFS upload stream exceeded the timeout limit.";
     private final ClientSession clientSession;
     private final MongoCollection<GridFSFile> filesCollection;
     private final MongoCollection<BsonDocument> chunksCollection;
@@ -110,7 +109,6 @@ final class GridFSUploadStreamImpl extends GridFSUploadStream {
     @Override
     public void write(final byte[] b, final int off, final int len) {
         checkClosed();
-        checkTimeout();
         notNull("b", b);
 
         if ((off < 0) || (off > b.length) || (len < 0)
@@ -140,9 +138,6 @@ final class GridFSUploadStreamImpl extends GridFSUploadStream {
                 writeChunk();
             }
         }
-    }
-
-    private void checkTimeout() {
     }
 
     @Override

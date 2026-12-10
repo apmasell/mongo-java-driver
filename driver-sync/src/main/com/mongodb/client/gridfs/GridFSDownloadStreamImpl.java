@@ -36,7 +36,6 @@ import static com.mongodb.internal.Locks.withInterruptibleLock;
 import static java.lang.String.format;
 
 class GridFSDownloadStreamImpl extends GridFSDownloadStream {
-    private static final String TIMEOUT_MESSAGE = "The GridFS download stream exceeded the timeout limit.";
     private final ClientSession clientSession;
     private final GridFSFile fileInfo;
     private final MongoCollection<BsonDocument> chunksCollection;
@@ -104,7 +103,6 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
     @Override
     public int read(final byte[] b, final int off, final int len) {
         checkClosed();
-        checkTimeout();
 
         if (currentPosition == length) {
             return -1;
@@ -126,7 +124,6 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
     @Override
     public long skip(final long bytesToSkip) {
         checkClosed();
-        checkTimeout();
         if (bytesToSkip <= 0) {
             return 0;
         }
@@ -155,7 +152,6 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
     @Override
     public int available() {
         checkClosed();
-        checkTimeout();
         if (buffer == null) {
             return 0;
         } else {
@@ -176,7 +172,6 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
     @Override
     public void reset() {
         checkClosed();
-        checkTimeout();
         if (currentPosition == markPosition) {
             return;
         }
@@ -206,8 +201,6 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
         });
     }
 
-    private void checkTimeout() {
-    }
     private void checkClosed() {
         withInterruptibleLock(closeLock, () -> {
             if (closed) {

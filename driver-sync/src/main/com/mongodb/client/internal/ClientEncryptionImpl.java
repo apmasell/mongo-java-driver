@@ -40,8 +40,6 @@ import com.mongodb.client.model.vault.RewrapManyDataKeyResult;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.vault.ClientEncryption;
 import com.mongodb.internal.VisibleForTesting;
-import com.mongodb.internal.time.Timeout;
-import com.mongodb.lang.Nullable;
 import org.bson.BsonArray;
 import org.bson.BsonBinary;
 import org.bson.BsonDocument;
@@ -105,29 +103,24 @@ public class ClientEncryptionImpl implements ClientEncryption {
 
     @Override
     public BsonBinary createDataKey(final String kmsProvider, final DataKeyOptions dataKeyOptions) {
-        return createDataKey(kmsProvider, dataKeyOptions, null);
-    }
-
-    public BsonBinary createDataKey(final String kmsProvider, final DataKeyOptions dataKeyOptions, @Nullable final Timeout operationTimeout) {
-        BsonDocument dataKeyDocument = crypt.createDataKey(kmsProvider, dataKeyOptions, operationTimeout);
-        collectionWithTimeout(collection, "Data key insertion exceeded the timeout limit.", operationTimeout).insertOne(dataKeyDocument);
+        BsonDocument dataKeyDocument = crypt.createDataKey(kmsProvider, dataKeyOptions);
+        collectionWithTimeout(collection, "Data key insertion exceeded the timeout limit.", null).insertOne(dataKeyDocument);
         return dataKeyDocument.getBinary("_id");
     }
 
     @Override
     public BsonBinary encrypt(final BsonValue value, final EncryptOptions options) {
-        return crypt.encryptExplicitly(value, options, null);
+        return crypt.encryptExplicitly(value, options);
     }
 
     @Override
     public BsonDocument encryptExpression(final Bson expression, final EncryptOptions options) {
-        return crypt.encryptExpression(expression.toBsonDocument(BsonDocument.class, collection.getCodecRegistry()), options,
-                null);
+        return crypt.encryptExpression(expression.toBsonDocument(BsonDocument.class, collection.getCodecRegistry()), options);
     }
 
     @Override
     public BsonValue decrypt(final BsonBinary value) {
-        return crypt.decryptExplicitly(value, null);
+        return crypt.decryptExplicitly(value);
     }
 
     @Override
@@ -188,7 +181,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
     public RewrapManyDataKeyResult rewrapManyDataKey(final Bson filter, final RewrapManyDataKeyOptions options) {
         validateRewrapManyDataKeyOptions(options);
         BsonDocument results = crypt.rewrapManyDataKey(filter.toBsonDocument(BsonDocument.class, collection.getCodecRegistry()),
-                options, null);
+                options);
         if (results.isEmpty()) {
             return new RewrapManyDataKeyResult();
         }
