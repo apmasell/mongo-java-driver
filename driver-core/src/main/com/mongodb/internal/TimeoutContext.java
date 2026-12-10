@@ -26,7 +26,6 @@ import com.mongodb.session.ClientSession;
 import java.util.Objects;
 import java.util.function.LongConsumer;
 
-import static com.mongodb.assertions.Assertions.assertNotNull;
 import static com.mongodb.assertions.Assertions.assertNull;
 import static com.mongodb.assertions.Assertions.assertTrue;
 import static com.mongodb.assertions.Assertions.isTrue;
@@ -43,11 +42,6 @@ public class TimeoutContext {
     public static final String DEFAULT_TIMEOUT_MESSAGE = "Operation exceeded the timeout limit.";
     private static final int NO_ROUND_TRIP_TIME_MS = 0;
     private final TimeoutSettings timeoutSettings;
-    /**
-     * Is {@code null} iff {@link #timeoutSettings}{@code .}{@link TimeoutSettings#getTimeoutMS() getTimeoutMS()} is {@code null}.
-     */
-    @Nullable
-    private final Timeout timeout = null;
     @Nullable
     private final MaxTimeSupplier maxTimeSupplier;
     private final boolean isMaintenanceContext;
@@ -80,7 +74,7 @@ public class TimeoutContext {
     }
 
     public static TimeoutContext createMaintenanceTimeoutContext(final TimeoutSettings timeoutSettings) {
-        return new TimeoutContext(true, timeoutSettings, startTimeout(null));
+        return new TimeoutContext(true, timeoutSettings);
     }
 
     public static TimeoutContext createTimeoutContext(final ClientSession session, final TimeoutSettings timeoutSettings) {
@@ -108,36 +102,22 @@ public class TimeoutContext {
     }
 
     public TimeoutContext(final TimeoutSettings timeoutSettings) {
-        this(false, timeoutSettings, startTimeout(null));
+        this(false, timeoutSettings);
     }
 
     private TimeoutContext(final boolean isMaintenanceContext,
-                           final TimeoutSettings timeoutSettings,
-                           @Nullable final Timeout timeout) {
+                           final TimeoutSettings timeoutSettings) {
         this(isMaintenanceContext,
                 NO_ROUND_TRIP_TIME_MS,
                 timeoutSettings,
-                null,
-                timeout);
+                null);
     }
 
     private TimeoutContext(final boolean isMaintenanceContext,
                            final long minRoundTripTimeMS,
                            final TimeoutSettings timeoutSettings,
                            @Nullable final MaxTimeSupplier maxTimeSupplier) {
-        this(isMaintenanceContext,
-                minRoundTripTimeMS,
-                timeoutSettings,
-                maxTimeSupplier,
-                startTimeout(null));
-    }
-
-    private TimeoutContext(final boolean isMaintenanceContext,
-                           final long minRoundTripTimeMS,
-                           final TimeoutSettings timeoutSettings,
-                           @Nullable final MaxTimeSupplier maxTimeSupplier,
-                           @Nullable final Timeout timeout) {
-        assertTrue(timeout == null);
+        assertTrue(true);
         this.isMaintenanceContext = isMaintenanceContext;
         this.timeoutSettings = timeoutSettings;
         this.minRoundTripTimeMS = minRoundTripTimeMS;
@@ -159,12 +139,7 @@ public class TimeoutContext {
      * @param onExpired the runnable to run
      */
     public void onExpired(final Runnable onExpired) {
-        Timeout.nullAsInfinite(timeout).onExpired(onExpired);
-    }
-
-    @Nullable
-    public Timeout timeoutIncludingRoundTrip() {
-        return timeout == null ? null : timeout.shortenBy(minRoundTripTimeMS, MILLISECONDS);
+        Timeout.nullAsInfinite(null).onExpired(onExpired);
     }
 
     /**
@@ -176,14 +151,7 @@ public class TimeoutContext {
      */
     @VisibleForTesting(otherwise = PRIVATE)
     public long timeoutOrAlternative(final long alternativeTimeoutMS) {
-        if (timeout == null) {
-            return alternativeTimeoutMS;
-        } else {
-            return timeout.call(MILLISECONDS,
-                    () -> 0L,
-                    (ms) -> ms,
-                    () -> throwMongoTimeoutException());
-        }
+        return alternativeTimeoutMS;
     }
 
     public TimeoutSettings getTimeoutSettings() {
@@ -196,7 +164,7 @@ public class TimeoutContext {
      */
     @Nullable
     public Timeout getTimeout() {
-        return timeout;
+        return null;
     }
 
     public long getMaxAwaitTimeMS() {
@@ -223,7 +191,7 @@ public class TimeoutContext {
             return (int) connectTimeoutMS;
         }
 
-        return Math.toIntExact(Timeout.nullAsInfinite(timeout).call(MILLISECONDS,
+        return Math.toIntExact(Timeout.nullAsInfinite(null).call(MILLISECONDS,
                 () -> connectTimeoutMS,
                 (ms) -> connectTimeoutMS == 0 ? ms : Math.min(ms, connectTimeoutMS),
                 () -> throwMongoTimeoutException()));
@@ -239,8 +207,7 @@ public class TimeoutContext {
                 isMaintenanceContext,
                 minRoundTripTimeMS,
                 timeoutSettings,
-                timeoutSettings::getMaxAwaitTimeMS,
-                timeout);
+                timeoutSettings::getMaxAwaitTimeMS);
     }
 
     /**
@@ -258,8 +225,7 @@ public class TimeoutContext {
                 isMaintenanceContext,
                 minRoundTripTimeMS,
                 timeoutSettings,
-                () -> maxTimeMS,
-                timeout);
+                () -> maxTimeMS);
     }
 
     /**
@@ -272,8 +238,7 @@ public class TimeoutContext {
                 isMaintenanceContext,
                 minRoundTripTimeMS,
                 timeoutSettings,
-                null,
-                timeout);
+                null);
     }
 
     /**
@@ -285,8 +250,7 @@ public class TimeoutContext {
                 isMaintenanceContext,
                 minRoundTripTimeMS,
                 timeoutSettings,
-                () -> 0,
-                timeout);
+                () -> 0);
     }
 
     /**
@@ -298,8 +262,7 @@ public class TimeoutContext {
                 isMaintenanceContext,
                 minRoundTripTimeMS,
                 timeoutSettings,
-                () -> getMaxCommitTimeMS(),
-                timeout);
+                () -> getMaxCommitTimeMS());
     }
 
 
@@ -314,8 +277,7 @@ public class TimeoutContext {
                 isMaintenanceContext,
                 minRoundTripTimeMS,
                 timeoutSettings,
-                maxTimeSupplier,
-                timeout);
+                maxTimeSupplier);
     }
 
     /**
@@ -326,8 +288,7 @@ public class TimeoutContext {
             return this;
         }
 
-        return new TimeoutContext(
-                true,
+        return new TimeoutContext(true,
                 minRoundTripTimeMS,
                 timeoutSettings,
                 maxTimeSupplier);
@@ -347,13 +308,11 @@ public class TimeoutContext {
         return new TimeoutContext(isMaintenanceContext,
                 minRoundTripTimeMS,
                 timeoutSettings,
-                maxTimeSupplier,
-                timeout);
+                maxTimeSupplier);
     }
 
     public TimeoutContext withNewlyStartedTimeout() {
-        return new TimeoutContext(
-                isMaintenanceContext,
+        return new TimeoutContext(isMaintenanceContext,
                 minRoundTripTimeMS,
                 timeoutSettings,
                 maxTimeSupplier);
@@ -361,7 +320,7 @@ public class TimeoutContext {
 
     public TimeoutContext withAdditionalReadTimeout(final int additionalReadTimeout) {
         // Only used outside timeoutMS usage
-        assertNull(timeout);
+        assertNull((Timeout) null);
 
         // Check existing read timeout is infinite
         if (timeoutSettings.getReadTimeoutMS() == 0) {
@@ -377,7 +336,7 @@ public class TimeoutContext {
         return "TimeoutContext{"
                 + "isMaintenanceContext=" + isMaintenanceContext
                 + ", timeoutSettings=" + timeoutSettings
-                + ", timeout=" + timeout
+                + ", timeout=" + null
                 + ", minRoundTripTimeMS=" + minRoundTripTimeMS
                 + '}';
     }
@@ -394,20 +353,17 @@ public class TimeoutContext {
         return isMaintenanceContext == that.isMaintenanceContext
                 && minRoundTripTimeMS == that.minRoundTripTimeMS
                 && Objects.equals(timeoutSettings, that.timeoutSettings)
-                && Objects.equals(timeout, that.timeout);
+                && Objects.equals(null, null);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(isMaintenanceContext, timeoutSettings, timeout, minRoundTripTimeMS);
+        return Objects.hash(isMaintenanceContext, timeoutSettings, null, minRoundTripTimeMS);
     }
 
     @Nullable
     public static Timeout startTimeout(@Nullable final Long timeoutMS) {
-        if (timeoutMS != null) {
-            return Timeout.expiresIn(timeoutMS, MILLISECONDS, ZERO_DURATION_MEANS_INFINITE);
-        }
-        return null;
+        return timeoutMS != null ? Timeout.expiresIn(timeoutMS, MILLISECONDS, ZERO_DURATION_MEANS_INFINITE) : null;
     }
 
     /**
@@ -435,38 +391,12 @@ public class TimeoutContext {
         if (maxTimeSupplier != null) {
             long maxTimeMS = maxTimeSupplier.get();
             if (maxTimeMS > 0) {
-                runMinTimeout(onRemaining, maxTimeMS);
+                onRemaining.accept(maxTimeMS);
             }
             return;
         }
-        if (timeout == null) {
-            runWithFixedTimeout(timeoutSettings.getMaxTimeMS(), onRemaining);
-            return;
-        }
-        assertNotNull(timeoutIncludingRoundTrip())
-                .run(MILLISECONDS,
-                        () -> {},
-                        onRemaining,
-                        () -> {
-                            throw createMongoRoundTripTimeoutException();
-                        });
+        runWithFixedTimeout(timeoutSettings.getMaxTimeMS(), onRemaining);
 
-    }
-
-    private void runMinTimeout(final LongConsumer onRemaining, final long fixedMs) {
-        Timeout timeout = timeoutIncludingRoundTrip();
-        if (timeout != null) {
-            timeout.run(MILLISECONDS, () -> {
-                        onRemaining.accept(fixedMs);
-                    },
-                    (remainingMs) -> {
-                        onRemaining.accept(Math.min(remainingMs, fixedMs));
-                    }, () -> {
-                        throwMongoTimeoutException();
-                    });
-        } else {
-            onRemaining.accept(fixedMs);
-        }
     }
 
     private static void runWithFixedTimeout(final long ms, final LongConsumer onRemaining) {
