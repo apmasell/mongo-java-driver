@@ -38,7 +38,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
 import static com.mongodb.assertions.Assertions.notNull;
-import static com.mongodb.internal.TimeoutContext.startTimeout;
 import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeout;
 import static java.lang.String.format;
 
@@ -53,8 +52,6 @@ public class GridFSDownloadPublisherImpl implements GridFSDownloadPublisher {
     private Integer bufferSizeBytes;
 
     private volatile GridFSFile fileInfo;
-    @Nullable
-    private final Long timeoutMs;
 
     public GridFSDownloadPublisherImpl(@Nullable final ClientSession clientSession,
                                        final Function<Timeout, GridFSFindPublisher> gridFSFilePublisherCreator,
@@ -62,7 +59,6 @@ public class GridFSDownloadPublisherImpl implements GridFSDownloadPublisher {
         this.clientSession = clientSession;
         this.gridFSFileMono = notNull("gridFSFilePublisherCreator", gridFSFilePublisherCreator);
         this.chunksCollection = notNull("chunksCollection", chunksCollection);
-        this.timeoutMs = null;
     }
 
     @Override
@@ -70,7 +66,7 @@ public class GridFSDownloadPublisherImpl implements GridFSDownloadPublisher {
         if (fileInfo != null) {
             return Mono.fromCallable(() -> fileInfo);
         }
-        return Mono.from(gridFSFileMono.apply(startTimeout(timeoutMs)))
+        return Mono.from(gridFSFileMono.apply(null))
                 .doOnNext(gridFSFile -> fileInfo = gridFSFile);
     }
 
@@ -83,7 +79,7 @@ public class GridFSDownloadPublisherImpl implements GridFSDownloadPublisher {
     @Override
     public void subscribe(final Subscriber<? super ByteBuffer> subscriber) {
         Flux.defer(()-> {
-            Timeout operationTimeout = startTimeout(timeoutMs);
+            Timeout operationTimeout = null;
            return Mono.from(gridFSFileMono.apply(operationTimeout))
                     .doOnSuccess(gridFSFile -> {
                         if (gridFSFile == null) {

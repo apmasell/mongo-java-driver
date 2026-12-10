@@ -68,8 +68,6 @@ public final class GridFSUploadPublisherImpl implements GridFSUploadPublisher<Vo
     private final int chunkSizeBytes;
     private final Document metadata;
     private final Publisher<ByteBuffer> source;
-    @Nullable
-    private final Long timeoutMs;
 
     public GridFSUploadPublisherImpl(@Nullable final ClientSession clientSession,
                                      final MongoCollection<GridFSFile> filesCollection,
@@ -87,7 +85,6 @@ public final class GridFSUploadPublisherImpl implements GridFSUploadPublisher<Vo
         this.chunkSizeBytes = chunkSizeBytes;
         this.metadata = metadata;
         this.source = source;
-        this.timeoutMs = null;
     }
 
     @Override
@@ -107,7 +104,7 @@ public final class GridFSUploadPublisherImpl implements GridFSUploadPublisher<Vo
     public void subscribe(final Subscriber<? super Void> s) {
         Mono.deferContextual(ctx -> {
             AtomicBoolean terminated = new AtomicBoolean(false);
-            Timeout timeout = TimeoutContext.startTimeout(timeoutMs);
+            Timeout timeout = null;
             return createCheckAndCreateIndexesMono(timeout)
                     .then(createSaveChunksMono(terminated, timeout))
                     .flatMap(lengthInBytes -> createSaveFileDataMono(terminated, lengthInBytes, timeout))
