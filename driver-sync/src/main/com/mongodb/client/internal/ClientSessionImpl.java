@@ -150,8 +150,7 @@ final class ClientSessionImpl extends BaseClientSessionImpl implements ClientSes
                     throw new MongoInternalException("Invariant violated.  Transaction options read concern can not be null");
                 }
                 resetTimeout();
-                TimeoutContext timeoutContext = getTimeoutContext();
-                WriteConcern writeConcern = assertNotNull(getWriteConcern(timeoutContext));
+                WriteConcern writeConcern = assertNotNull(getWriteConcern());
                 operationExecutor
                         .execute(new AbortTransactionOperation(writeConcern, maxAdaptiveRetriesSetting)
                                 .recoveryToken(getRecoveryToken()), readConcern, this);
@@ -189,7 +188,7 @@ final class ClientSessionImpl extends BaseClientSessionImpl implements ClientSes
         }
         getServerSession().advanceTransactionNumber();
         this.transactionOptions = TransactionOptions.merge(transactionOptions, getOptions().getDefaultTransactionOptions());
-        WriteConcern writeConcern = getWriteConcern(timeoutContext);
+        WriteConcern writeConcern = getWriteConcern();
         if (writeConcern == null) {
             throw new MongoInternalException("Invariant violated.  Transaction options write concern can not be null");
         }
@@ -205,9 +204,8 @@ final class ClientSessionImpl extends BaseClientSessionImpl implements ClientSes
     }
 
     @Nullable
-    private WriteConcern getWriteConcern(@Nullable final TimeoutContext timeoutContext) {
-        WriteConcern writeConcern = transactionOptions.getWriteConcern();
-        return writeConcern;
+    private WriteConcern getWriteConcern() {
+        return transactionOptions.getWriteConcern();
     }
 
     private void commitTransaction(final boolean resetTimeout) {
@@ -232,8 +230,7 @@ final class ClientSessionImpl extends BaseClientSessionImpl implements ClientSes
                 if (resetTimeout) {
                     resetTimeout();
                 }
-                TimeoutContext timeoutContext = getTimeoutContext();
-                WriteConcern writeConcern = assertNotNull(getWriteConcern(timeoutContext));
+                WriteConcern writeConcern = assertNotNull(getWriteConcern());
                 operationExecutor
                         .execute(new CommitTransactionOperation(writeConcern, maxAdaptiveRetriesSetting, alreadyCommitted)
                                 .recoveryToken(getRecoveryToken()), readConcern, this);

@@ -131,7 +131,7 @@ final class ClientSessionPublisherImpl extends BaseClientSessionImpl implements 
         this.transactionOptions = TransactionOptions.merge(transactionOptions, getOptions().getDefaultTransactionOptions());
 
         TimeoutContext timeoutContext = createTimeoutContext();
-        WriteConcern writeConcern = getWriteConcern(timeoutContext);
+        WriteConcern writeConcern = getWriteConcern();
         if (writeConcern == null) {
             throw new MongoInternalException("Invariant violated. Transaction options write concern can not be null");
         }
@@ -147,9 +147,8 @@ final class ClientSessionPublisherImpl extends BaseClientSessionImpl implements 
     }
 
     @Nullable
-    private WriteConcern getWriteConcern(@Nullable final TimeoutContext timeoutContext) {
-        WriteConcern writeConcern = transactionOptions.getWriteConcern();
-        return writeConcern;
+    private WriteConcern getWriteConcern() {
+        return transactionOptions.getWriteConcern();
     }
 
     @Override
@@ -179,8 +178,7 @@ final class ClientSessionPublisherImpl extends BaseClientSessionImpl implements 
                 }
                 commitInProgress = true;
                 resetTimeout();
-                TimeoutContext timeoutContext = getTimeoutContext();
-                WriteConcern writeConcern = assertNotNull(getWriteConcern(timeoutContext));
+                WriteConcern writeConcern = assertNotNull(getWriteConcern());
                 return executor
                         .execute(
                                 new CommitTransactionOperation(writeConcern, maxAdaptiveRetriesSetting, alreadyCommitted)
@@ -230,8 +228,7 @@ final class ClientSessionPublisherImpl extends BaseClientSessionImpl implements 
                 }
 
                 resetTimeout();
-                TimeoutContext timeoutContext = getTimeoutContext();
-                WriteConcern writeConcern = assertNotNull(getWriteConcern(timeoutContext));
+                WriteConcern writeConcern = assertNotNull(getWriteConcern());
                 return executor
                         .execute(new AbortTransactionOperation(writeConcern, maxAdaptiveRetriesSetting)
                                 .recoveryToken(getRecoveryToken()), readConcern, this)
