@@ -22,7 +22,6 @@ import com.mongodb.client.gridfs.model.GridFSDownloadOptions;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.gridfs.model.GridFSUploadOptions;
 import com.mongodb.client.result.UpdateResult;
-import com.mongodb.internal.TimeoutContext;
 import com.mongodb.internal.time.Timeout;
 import com.mongodb.lang.Nullable;
 import com.mongodb.reactivestreams.client.ClientSession;
@@ -175,28 +174,25 @@ public final class GridFSPublisherCreator {
         BsonDocument filter = GridFSFilters.eq("_id", id);
         BsonDocument chunksFilter = GridFSFilters.eq("files_id", id);
 
-        return Mono.defer(()-> {
-            Timeout timeout = startTimeout(null);
-            return collectionWithTimeoutMono(filesCollection, timeout)
-                    .flatMap(wrappedCollection -> {
-                    if (clientSession == null) {
-                        return Mono.from(wrappedCollection.deleteOne(filter));
-                    } else {
-                        return Mono.from(wrappedCollection.deleteOne(clientSession, filter));
-                    }
-                }).flatMap(deleteResult -> {
-                    if (deleteResult.wasAcknowledged() && deleteResult.getDeletedCount() == 0) {
-                        return Mono.error(new MongoGridFSException(format("No file found with the ObjectId: %s", id)));
-                    }
-                    return collectionWithTimeoutMono(chunksCollection, timeout);
-                }).flatMap(wrappedCollection -> {
-                    if (clientSession == null) {
-                        return Mono.from(wrappedCollection.deleteMany(chunksFilter));
-                    } else {
-                        return Mono.from(wrappedCollection.deleteMany(clientSession, chunksFilter));
-                    }
-                }).then();
-            });
+        return Mono.defer(()-> collectionWithTimeoutMono(filesCollection, null)
+                .flatMap(wrappedCollection -> {
+                if (clientSession == null) {
+                    return Mono.from(wrappedCollection.deleteOne(filter));
+                } else {
+                    return Mono.from(wrappedCollection.deleteOne(clientSession, filter));
+                }
+            }).flatMap(deleteResult -> {
+                if (deleteResult.wasAcknowledged() && deleteResult.getDeletedCount() == 0) {
+                    return Mono.error(new MongoGridFSException(format("No file found with the ObjectId: %s", id)));
+                }
+                return collectionWithTimeoutMono(chunksCollection, null);
+            }).flatMap(wrappedCollection -> {
+                if (clientSession == null) {
+                    return Mono.from(wrappedCollection.deleteMany(chunksFilter));
+                } else {
+                    return Mono.from(wrappedCollection.deleteMany(clientSession, chunksFilter));
+                }
+            }).then());
     }
 
     public static Publisher<Void> createRenamePublisher(final MongoCollection<GridFSFile> filesCollection,
@@ -228,29 +224,21 @@ public final class GridFSPublisherCreator {
                                                       final MongoCollection<Document> chunksCollection,
                                                       @Nullable final ClientSession clientSession) {
 
-        return Mono.defer(() -> {
-            Timeout timeout = startTimeout(null);
-            return collectionWithTimeoutMono(filesCollection, timeout)
-                    .flatMap(wrappedCollection -> {
-                        if (clientSession == null) {
-                            return Mono.from(wrappedCollection.drop());
-                        } else {
-                            return Mono.from(wrappedCollection.drop(clientSession));
-                        }
-                    }).then(collectionWithTimeoutDeferred(chunksCollection, timeout))
-                    .flatMap(wrappedCollection -> {
-                        if (clientSession == null) {
-                            return Mono.from(wrappedCollection.drop());
-                        } else {
-                            return Mono.from(wrappedCollection.drop(clientSession));
-                        }
+        return Mono.defer(() -> collectionWithTimeoutMono(filesCollection, null)
+                .flatMap(wrappedCollection -> {
+                    if (clientSession == null) {
+                        return Mono.from(wrappedCollection.drop());
+                    } else {
+                        return Mono.from(wrappedCollection.drop(clientSession));
+                    }
+                }).then(collectionWithTimeoutDeferred(chunksCollection, null))
+                .flatMap(wrappedCollection -> {
+                    if (clientSession == null) {
+                        return Mono.from(wrappedCollection.drop());
+                    } else {
+                        return Mono.from(wrappedCollection.drop(clientSession));
+                    }
 
-                    });
-        });
-    }
-
-    @Nullable
-    private static Timeout startTimeout(@Nullable final Long timeoutMs) {
-        return timeoutMs == null ? null : TimeoutContext.startTimeout(timeoutMs);
+                }));
     }
 }

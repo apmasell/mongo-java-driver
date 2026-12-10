@@ -78,25 +78,22 @@ public class GridFSDownloadPublisherImpl implements GridFSDownloadPublisher {
 
     @Override
     public void subscribe(final Subscriber<? super ByteBuffer> subscriber) {
-        Flux.defer(()-> {
-            Timeout operationTimeout = null;
-           return Mono.from(gridFSFileMono.apply(operationTimeout))
-                    .doOnSuccess(gridFSFile -> {
-                        if (gridFSFile == null) {
-                            throw new MongoGridFSException("File not found");
-                        }
-                        fileInfo = gridFSFile;
-                    }).flatMapMany((Function<GridFSFile, Flux<ByteBuffer>>) gridFSFile -> getChunkPublisher(gridFSFile, operationTimeout));
-        }).subscribe(subscriber);
+        Flux.defer(()-> Mono.from(gridFSFileMono.apply(null))
+                .doOnSuccess(gridFSFile -> {
+                    if (gridFSFile == null) {
+                        throw new MongoGridFSException("File not found");
+                    }
+                    fileInfo = gridFSFile;
+                }).flatMapMany((Function<GridFSFile, Flux<ByteBuffer>>) this::getChunkPublisher)).subscribe(subscriber);
     }
 
-    private Flux<ByteBuffer> getChunkPublisher(final GridFSFile gridFSFile, @Nullable final Timeout timeout) {
+    private Flux<ByteBuffer> getChunkPublisher(final GridFSFile gridFSFile) {
         BsonDocument filter = GridFSFilters.eq("files_id", gridFSFile.getId());
         FindPublisher<Document> chunkPublisher;
         if (clientSession != null) {
-            chunkPublisher = collectionWithTimeout(chunksCollection, timeout, TIMEOUT_ERROR_MESSAGE).find(clientSession, filter);
+            chunkPublisher = collectionWithTimeout(chunksCollection, null, TIMEOUT_ERROR_MESSAGE).find(clientSession, filter);
         } else {
-            chunkPublisher = collectionWithTimeout(chunksCollection, timeout, TIMEOUT_ERROR_MESSAGE).find(filter);
+            chunkPublisher = collectionWithTimeout(chunksCollection, null, TIMEOUT_ERROR_MESSAGE).find(filter);
         }
 
         AtomicInteger chunkCounter = new AtomicInteger(0);
