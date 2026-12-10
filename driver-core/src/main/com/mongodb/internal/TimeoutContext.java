@@ -340,15 +340,6 @@ public class TimeoutContext {
      * @return a new timeout context with the cached computed server selection timeout if available or this
      */
     public TimeoutContext withComputedServerSelectionTimeout() {
-        if (this.hasTimeoutMS()) {
-            Timeout serverSelectionTimeout = StartTime.now()
-                    .timeoutAfterOrInfiniteIfNegative(getTimeoutSettings().getServerSelectionTimeoutMS(), MILLISECONDS);
-            if (isMaintenanceContext) {
-                return new TimeoutContext(false, timeoutSettings, serverSelectionTimeout);
-            }
-            return new TimeoutContext(false, timeoutSettings, Timeout.earliest(serverSelectionTimeout, timeout));
-        }
-
         return this;
     }
 
@@ -433,17 +424,10 @@ public class TimeoutContext {
      * @return the timeout context
      */
     public Timeout computeServerSelectionTimeout() {
-        if (hasTimeoutMS()) {
-            return assertNotNull(timeout);
-        }
-
         return StartTime.now().timeoutAfterOrInfiniteIfNegative(getTimeoutSettings().getServerSelectionTimeoutMS(), MILLISECONDS);
     }
 
     public Timeout startMaxWaitTimeout(final StartTime checkoutStart) {
-        if (hasTimeoutMS()) {
-            return assertNotNull(timeout);
-        }
         final long ms = getTimeoutSettings().getMaxWaitTimeMS();
         return checkoutStart.timeoutAfterOrInfiniteIfNegative(ms, MILLISECONDS);
     }
