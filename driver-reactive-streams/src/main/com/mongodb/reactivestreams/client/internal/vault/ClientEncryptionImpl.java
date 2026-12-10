@@ -62,9 +62,6 @@ import static com.mongodb.assertions.Assertions.notNull;
 import static com.mongodb.internal.ExceptionUtils.mapUnlessError;
 import static com.mongodb.internal.VisibleForTesting.AccessModifier.PRIVATE;
 import static com.mongodb.internal.capi.MongoCryptHelper.validateRewrapManyDataKeyOptions;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeout;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.databaseWithTimeout;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.databaseWithTimeoutDeferred;
 import static java.lang.String.format;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
@@ -74,9 +71,6 @@ import static org.bson.internal.BsonUtil.mutableDeepCopy;
  * <p>This class is not part of the public API and may be removed or changed at any time</p>
  */
 public class ClientEncryptionImpl implements ClientEncryption {
-    private static final String TIMEOUT_ERROR_MESSAGE_CREATE_DATA_KEY = "Creating data key exceeded the timeout limit.";
-    private static final String TIMEOUT_ERROR_MESSAGE_REWRAP_DATA_KEY = "Rewrapping data key exceeded the timeout limit.";
-    private static final String TIMEOUT_ERROR_MESSAGE_CREATE_COLLECTION = "Encryption collection creation exceeded the timeout limit.";
     private final Crypt crypt;
     private final ClientEncryptionSettings options;
     private final MongoClient keyVaultClient;
@@ -121,7 +115,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
                             .getDatabase(namespace.getDatabaseName())
                             .getCollection(namespace.getCollectionName(), BsonDocument.class)
                             .withWriteConcern(WriteConcern.MAJORITY);
-                    return Mono.from(collectionWithTimeout(vaultCollection, TIMEOUT_ERROR_MESSAGE_CREATE_DATA_KEY)
+                    return Mono.from(vaultCollection
                                     .insertOne(dataKeyDocument))
                             .map(i -> dataKeyDocument.getBinary("_id"));
                 }));
@@ -219,7 +213,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
                                             Updates.currentDate("updateDate"))
                             );
                         }).collect(Collectors.toList());
-                        return Mono.from(collectionWithTimeout(collection, TIMEOUT_ERROR_MESSAGE_REWRAP_DATA_KEY)
+                        return Mono.from(collection
                                         .bulkWrite(updateModels)).map(RewrapManyDataKeyResult::new);
                     })));
     }
@@ -280,8 +274,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
                         //
                         // Similarly, the `Subscriber` of the returned `Publisher` is guaranteed to observe all those write actions
                         // via the `maybeUpdatedEncryptedFields` reference, which is emitted as a result of `thenReturn`.
-                        .thenEmpty(Mono.defer(() -> Mono.fromDirect(databaseWithTimeout(database,
-                                TIMEOUT_ERROR_MESSAGE_CREATE_COLLECTION)
+                        .thenEmpty(Mono.defer(() -> Mono.fromDirect(database
                                 .createCollection(collectionName, new CreateCollectionOptions(createCollectionOptions)
                                         .encryptedFields(maybeUpdatedEncryptedFields))))
                         )
@@ -292,7 +285,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
                         .thenReturn(maybeUpdatedEncryptedFields);
             });
         } else {
-            return databaseWithTimeoutDeferred(database)
+            return Mono.defer(() -> Mono.just(database))
                     .flatMap(wrappedDatabase -> Mono.fromDirect(wrappedDatabase
                             .createCollection(collectionName, createCollectionOptions)))
                     .thenReturn(encryptedFields);

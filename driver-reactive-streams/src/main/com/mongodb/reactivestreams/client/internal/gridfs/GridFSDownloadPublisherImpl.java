@@ -38,14 +38,12 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import static com.mongodb.assertions.Assertions.notNull;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeout;
 import static java.lang.String.format;
 
 /**
  * <p>This class is not part of the public API and may be removed or changed at any time</p>
  */
 public class GridFSDownloadPublisherImpl implements GridFSDownloadPublisher {
-    private static final String TIMEOUT_ERROR_MESSAGE = "Finding chunks exceeded the timeout limit.";
     private final ClientSession clientSession;
     private final Supplier<GridFSFindPublisher> gridFSFileMono;
     private final MongoCollection<Document> chunksCollection;
@@ -91,9 +89,9 @@ public class GridFSDownloadPublisherImpl implements GridFSDownloadPublisher {
         BsonDocument filter = GridFSFilters.eq("files_id", gridFSFile.getId());
         FindPublisher<Document> chunkPublisher;
         if (clientSession != null) {
-            chunkPublisher = collectionWithTimeout(chunksCollection, TIMEOUT_ERROR_MESSAGE).find(clientSession, filter);
+            chunkPublisher = chunksCollection.find(clientSession, filter);
         } else {
-            chunkPublisher = collectionWithTimeout(chunksCollection, TIMEOUT_ERROR_MESSAGE).find(filter);
+            chunkPublisher = chunksCollection.find(filter);
         }
 
         AtomicInteger chunkCounter = new AtomicInteger(0);

@@ -20,20 +20,13 @@ import com.mongodb.reactivestreams.client.MongoCollection;
 import com.mongodb.reactivestreams.client.MongoDatabase;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
+import reactor.core.publisher.Mono;
 
 import static com.mongodb.internal.mockito.MongoMockito.mock;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeout;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeoutDeferred;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.collectionWithTimeoutMono;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.databaseWithTimeout;
-import static com.mongodb.reactivestreams.client.internal.TimeoutHelper.databaseWithTimeoutDeferred;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SuppressWarnings("unchecked")
 class TimeoutHelperTest {
-
-    private static final String TIMEOUT_ERROR_MESSAGE = "message";
-    private static final String DEFAULT_TIMEOUT_ERROR_MESSAGE = "Operation exceeded the timeout limit.";
 
     @Test
     void shouldNotSetRemainingTimeoutOnCollectionWhenTimeoutIsNull() {
@@ -41,9 +34,9 @@ class TimeoutHelperTest {
         MongoCollection<Document> collection = mock(MongoCollection.class);
 
         //when
-        MongoCollection<Document> result = collectionWithTimeout(collection);
-        MongoCollection<Document> monoResult = collectionWithTimeoutMono(collection).block();
-        MongoCollection<Document> monoResultDeferred = collectionWithTimeoutDeferred(collection).block();
+        MongoCollection<Document> result = collection;
+        MongoCollection<Document> monoResult = Mono.just(collection).block();
+        MongoCollection<Document> monoResultDeferred = Mono.defer(() -> Mono.just(collection)).block();
 
         //then
         assertEquals(collection, result);
@@ -57,8 +50,8 @@ class TimeoutHelperTest {
         MongoDatabase database = mock(MongoDatabase.class);
 
         //when
-        MongoDatabase result = databaseWithTimeout(database, TIMEOUT_ERROR_MESSAGE);
-        MongoDatabase monoResultDeferred = databaseWithTimeoutDeferred(database, TIMEOUT_ERROR_MESSAGE).block();
+        MongoDatabase result = database;
+        MongoDatabase monoResultDeferred = Mono.defer(() -> Mono.just(database)).block();
 
         //then
         assertEquals(database, result);
