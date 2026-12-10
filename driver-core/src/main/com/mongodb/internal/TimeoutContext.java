@@ -26,7 +26,6 @@ import java.util.function.LongConsumer;
 
 import static com.mongodb.assertions.Assertions.isTrue;
 import static com.mongodb.internal.VisibleForTesting.AccessModifier.PRIVATE;
-import static com.mongodb.internal.time.Timeout.ZeroSemantics.ZERO_DURATION_MEANS_INFINITE;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 /**
@@ -277,11 +276,6 @@ public class TimeoutContext {
     @Override
     public int hashCode() {
         return Objects.hash(isMaintenanceContext, timeoutSettings, minRoundTripTimeMS);
-    }
-
-    @Nullable
-    public static Timeout startTimeout(@Nullable final Long timeoutMS) {
-        return timeoutMS != null ? Timeout.expiresIn(timeoutMS, MILLISECONDS, ZERO_DURATION_MEANS_INFINITE) : null;
     }
 
     /**
