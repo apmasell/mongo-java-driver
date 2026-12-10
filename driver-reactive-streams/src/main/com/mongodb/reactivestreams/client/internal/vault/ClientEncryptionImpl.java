@@ -121,7 +121,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
                             .getDatabase(namespace.getDatabaseName())
                             .getCollection(namespace.getCollectionName(), BsonDocument.class)
                             .withWriteConcern(WriteConcern.MAJORITY);
-                    return Mono.from(collectionWithTimeout(vaultCollection, null, TIMEOUT_ERROR_MESSAGE_CREATE_DATA_KEY)
+                    return Mono.from(collectionWithTimeout(vaultCollection, TIMEOUT_ERROR_MESSAGE_CREATE_DATA_KEY)
                                     .insertOne(dataKeyDocument))
                             .map(i -> dataKeyDocument.getBinary("_id"));
                 }));
@@ -219,7 +219,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
                                             Updates.currentDate("updateDate"))
                             );
                         }).collect(Collectors.toList());
-                        return Mono.from(collectionWithTimeout(collection, null, TIMEOUT_ERROR_MESSAGE_REWRAP_DATA_KEY)
+                        return Mono.from(collectionWithTimeout(collection, TIMEOUT_ERROR_MESSAGE_REWRAP_DATA_KEY)
                                         .bulkWrite(updateModels)).map(RewrapManyDataKeyResult::new);
                     })));
     }
@@ -281,7 +281,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
                         // Similarly, the `Subscriber` of the returned `Publisher` is guaranteed to observe all those write actions
                         // via the `maybeUpdatedEncryptedFields` reference, which is emitted as a result of `thenReturn`.
                         .thenEmpty(Mono.defer(() -> Mono.fromDirect(databaseWithTimeout(database,
-                                TIMEOUT_ERROR_MESSAGE_CREATE_COLLECTION, null)
+                                TIMEOUT_ERROR_MESSAGE_CREATE_COLLECTION)
                                 .createCollection(collectionName, new CreateCollectionOptions(createCollectionOptions)
                                         .encryptedFields(maybeUpdatedEncryptedFields))))
                         )
@@ -292,7 +292,7 @@ public class ClientEncryptionImpl implements ClientEncryption {
                         .thenReturn(maybeUpdatedEncryptedFields);
             });
         } else {
-            return databaseWithTimeoutDeferred(database, null)
+            return databaseWithTimeoutDeferred(database)
                     .flatMap(wrappedDatabase -> Mono.fromDirect(wrappedDatabase
                             .createCollection(collectionName, createCollectionOptions)))
                     .thenReturn(encryptedFields);

@@ -91,9 +91,9 @@ public class GridFSDownloadPublisherImpl implements GridFSDownloadPublisher {
         BsonDocument filter = GridFSFilters.eq("files_id", gridFSFile.getId());
         FindPublisher<Document> chunkPublisher;
         if (clientSession != null) {
-            chunkPublisher = collectionWithTimeout(chunksCollection, null, TIMEOUT_ERROR_MESSAGE).find(clientSession, filter);
+            chunkPublisher = collectionWithTimeout(chunksCollection, TIMEOUT_ERROR_MESSAGE).find(clientSession, filter);
         } else {
-            chunkPublisher = collectionWithTimeout(chunksCollection, null, TIMEOUT_ERROR_MESSAGE).find(filter);
+            chunkPublisher = collectionWithTimeout(chunksCollection, TIMEOUT_ERROR_MESSAGE).find(filter);
         }
 
         AtomicInteger chunkCounter = new AtomicInteger(0);

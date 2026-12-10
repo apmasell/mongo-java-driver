@@ -136,7 +136,7 @@ public final class GridFSPublisherCreator {
         BsonDocument filter = GridFSFilters.eq("_id", id);
         BsonDocument chunksFilter = GridFSFilters.eq("files_id", id);
 
-        return Mono.defer(()-> collectionWithTimeoutMono(filesCollection, null)
+        return Mono.defer(()-> collectionWithTimeoutMono(filesCollection)
                 .flatMap(wrappedCollection -> {
                 if (clientSession == null) {
                     return Mono.from(wrappedCollection.deleteOne(filter));
@@ -147,7 +147,7 @@ public final class GridFSPublisherCreator {
                 if (deleteResult.wasAcknowledged() && deleteResult.getDeletedCount() == 0) {
                     return Mono.error(new MongoGridFSException(format("No file found with the ObjectId: %s", id)));
                 }
-                return collectionWithTimeoutMono(chunksCollection, null);
+                return collectionWithTimeoutMono(chunksCollection);
             }).flatMap(wrappedCollection -> {
                 if (clientSession == null) {
                     return Mono.from(wrappedCollection.deleteMany(chunksFilter));
@@ -186,14 +186,14 @@ public final class GridFSPublisherCreator {
                                                       final MongoCollection<Document> chunksCollection,
                                                       @Nullable final ClientSession clientSession) {
 
-        return Mono.defer(() -> collectionWithTimeoutMono(filesCollection, null)
+        return Mono.defer(() -> collectionWithTimeoutMono(filesCollection)
                 .flatMap(wrappedCollection -> {
                     if (clientSession == null) {
                         return Mono.from(wrappedCollection.drop());
                     } else {
                         return Mono.from(wrappedCollection.drop(clientSession));
                     }
-                }).then(collectionWithTimeoutDeferred(chunksCollection, null))
+                }).then(collectionWithTimeoutDeferred(chunksCollection))
                 .flatMap(wrappedCollection -> {
                     if (clientSession == null) {
                         return Mono.from(wrappedCollection.drop());

@@ -41,9 +41,9 @@ class TimeoutHelperTest {
         MongoCollection<Document> collection = mock(MongoCollection.class);
 
         //when
-        MongoCollection<Document> result = collectionWithTimeout(collection, null);
-        MongoCollection<Document> monoResult = collectionWithTimeoutMono(collection, null).block();
-        MongoCollection<Document> monoResultDeferred = collectionWithTimeoutDeferred(collection, null).block();
+        MongoCollection<Document> result = collectionWithTimeout(collection);
+        MongoCollection<Document> monoResult = collectionWithTimeoutMono(collection).block();
+        MongoCollection<Document> monoResultDeferred = collectionWithTimeoutDeferred(collection).block();
 
         //then
         assertEquals(collection, result);
@@ -57,8 +57,8 @@ class TimeoutHelperTest {
         MongoDatabase database = mock(MongoDatabase.class);
 
         //when
-        MongoDatabase result = databaseWithTimeout(database, TIMEOUT_ERROR_MESSAGE, null);
-        MongoDatabase monoResultDeferred = databaseWithTimeoutDeferred(database, TIMEOUT_ERROR_MESSAGE, null).block();
+        MongoDatabase result = databaseWithTimeout(database, TIMEOUT_ERROR_MESSAGE);
+        MongoDatabase monoResultDeferred = databaseWithTimeoutDeferred(database, TIMEOUT_ERROR_MESSAGE).block();
 
         //then
         assertEquals(database, result);
