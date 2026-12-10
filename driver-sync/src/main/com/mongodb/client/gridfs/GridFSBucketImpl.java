@@ -35,7 +35,6 @@ import com.mongodb.client.internal.TimeoutHelper;
 import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
-import com.mongodb.internal.TimeoutContext;
 import com.mongodb.internal.VisibleForTesting;
 import com.mongodb.internal.time.Timeout;
 import com.mongodb.lang.Nullable;
@@ -658,6 +657,6 @@ final class GridFSBucketImpl implements GridFSBucket {
 
     @Nullable
     private Timeout startTimeout() {
-        return TimeoutContext.startTimeout(null);
+        return null;
     }
 }

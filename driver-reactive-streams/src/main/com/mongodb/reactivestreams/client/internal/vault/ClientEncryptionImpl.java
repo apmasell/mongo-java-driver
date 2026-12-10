@@ -32,7 +32,6 @@ import com.mongodb.client.model.vault.EncryptOptions;
 import com.mongodb.client.model.vault.RewrapManyDataKeyOptions;
 import com.mongodb.client.model.vault.RewrapManyDataKeyResult;
 import com.mongodb.client.result.DeleteResult;
-import com.mongodb.internal.TimeoutContext;
 import com.mongodb.internal.VisibleForTesting;
 import com.mongodb.internal.time.Timeout;
 import com.mongodb.lang.Nullable;
@@ -327,6 +326,6 @@ public class ClientEncryptionImpl implements ClientEncryption {
 
     @Nullable
     private Timeout startTimeout() {
-        return TimeoutContext.startTimeout(null);
+        return null;
     }
 }
