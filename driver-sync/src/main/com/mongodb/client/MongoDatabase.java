@@ -140,9 +140,6 @@ public interface MongoDatabase {
     /**
      * Executes the given command in the context of the current database with a read preference of {@link ReadPreference#primary()}.
      *
-     * <p>Note: The behavior of {@code runCommand} is undefined if the provided command document includes a {@code maxTimeMS} field and the
-     * {@code timeoutMS} setting has been set.</p>
-     *
      * @param command the command to be run
      * @return the command result
      */
@@ -150,9 +147,6 @@ public interface MongoDatabase {
 
     /**
      * Executes the given command in the context of the current database with the given read preference.
-     *
-     * <p>Note: The behavior of {@code runCommand} is undefined if the provided command document includes a {@code maxTimeMS} field and the
-     * {@code timeoutMS} setting has been set.</p>
      *
      * @param command        the command to be run
      * @param readPreference the {@link ReadPreference} to be used when executing the command
@@ -163,9 +157,6 @@ public interface MongoDatabase {
     /**
      * Executes the given command in the context of the current database with a read preference of {@link ReadPreference#primary()}.
      *
-     * <p>Note: The behavior of {@code runCommand} is undefined if the provided command document includes a {@code maxTimeMS} field and the
-     * {@code timeoutMS} setting has been set.</p>
-     *
      * @param command     the command to be run
      * @param resultClass the class to decode each document into
      * @param <TResult> the type of the class to use instead of {@code Document}.
@@ -175,9 +166,6 @@ public interface MongoDatabase {
 
     /**
      * Executes the given command in the context of the current database with the given read preference.
-     *
-     * <p>Note: The behavior of {@code runCommand} is undefined if the provided command document includes a {@code maxTimeMS} field and the
-     * {@code timeoutMS} setting has been set.</p>
      *
      * @param command        the command to be run
      * @param readPreference the {@link ReadPreference} to be used when executing the command
@@ -190,9 +178,6 @@ public interface MongoDatabase {
     /**
      * Executes the given command in the context of the current database with a read preference of {@link ReadPreference#primary()}.
      *
-     * <p>Note: The behavior of {@code runCommand} is undefined if the provided command document includes a {@code maxTimeMS} field and the
-     * {@code timeoutMS} setting has been set.</p>
-     *
      * @param clientSession the client session with which to associate this operation
      * @param command the command to be run
      * @return the command result
@@ -203,9 +188,6 @@ public interface MongoDatabase {
 
     /**
      * Executes the given command in the context of the current database with the given read preference.
-     *
-     * <p>Note: The behavior of {@code runCommand} is undefined if the provided command document includes a {@code maxTimeMS} field and the
-     * {@code timeoutMS} setting has been set.</p>
      *
      * @param clientSession the client session with which to associate this operation
      * @param command        the command to be run
@@ -219,9 +201,6 @@ public interface MongoDatabase {
     /**
      * Executes the given command in the context of the current database with a read preference of {@link ReadPreference#primary()}.
      *
-     * <p>Note: The behavior of {@code runCommand} is undefined if the provided command document includes a {@code maxTimeMS} field and the
-     * {@code timeoutMS} setting has been set.</p>
-     *
      * @param clientSession the client session with which to associate this operation
      * @param command     the command to be run
      * @param resultClass the class to decode each document into
@@ -234,9 +213,6 @@ public interface MongoDatabase {
 
     /**
      * Executes the given command in the context of the current database with the given read preference.
-     *
-     * <p>Note: The behavior of {@code runCommand} is undefined if the provided command document includes a {@code maxTimeMS} field and the
-     * {@code timeoutMS} setting has been set.</p>
      *
      * @param clientSession  the client session with which to associate this operation
      * @param command        the command to be run

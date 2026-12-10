@@ -74,7 +74,7 @@ public class TimeoutSettings {
                 settings.getClusterSettings().getServerSelectionTimeout(TimeUnit.MILLISECONDS),
                 settings.getSocketSettings().getConnectTimeout(TimeUnit.MILLISECONDS),
                 settings.getSocketSettings().getReadTimeout(TimeUnit.MILLISECONDS),
-                settings.getTimeout(TimeUnit.MILLISECONDS),
+                null,
                 settings.getConnectionPoolSettings().getMaxWaitTime(TimeUnit.MILLISECONDS));
     }
 
@@ -83,7 +83,7 @@ public class TimeoutSettings {
                 settings.getClusterSettings().getServerSelectionTimeout(TimeUnit.MILLISECONDS),
                 settings.getHeartbeatSocketSettings().getConnectTimeout(TimeUnit.MILLISECONDS),
                 settings.getHeartbeatSocketSettings().getReadTimeout(TimeUnit.MILLISECONDS),
-                settings.getTimeout(TimeUnit.MILLISECONDS),
+                null,
                 settings.getConnectionPoolSettings().getMaxWaitTime(TimeUnit.MILLISECONDS));
     }
 
