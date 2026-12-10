@@ -16,7 +16,6 @@
 
 package org.mongodb.scala.gridfs
 
-import com.mongodb.annotations.{ Alpha, Reason }
 import java.nio.ByteBuffer
 import com.mongodb.reactivestreams.client.gridfs.{ GridFSBucket => JGridFSBucket, GridFSBuckets }
 import org.mongodb.scala.bson.conversions.Bson

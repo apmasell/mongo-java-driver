@@ -21,7 +21,6 @@ import com.mongodb.MongoNamespace;
 import com.mongodb.ReadConcern;
 import com.mongodb.ReadPreference;
 import com.mongodb.WriteConcern;
-import com.mongodb.assertions.Assertions;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.model.BulkWriteOptions;
 import com.mongodb.client.model.ClusteredIndexOptions;
@@ -317,8 +316,8 @@ public final class Operations<T> {
             final Collation collation, @Nullable final Bson hint, @Nullable final String hintString,
             final BsonValue comment, final Bson variables, final Boolean allowDiskUse, final AggregationLevel aggregationLevel,
             final Document overridingCommandOptions) {
-        return new AggregateOperation<>(Assertions.assertNotNull(namespace),
-                Assertions.assertNotNull(toBsonDocumentList(pipeline)), codecRegistry.get(resultClass), aggregationLevel,
+        return new AggregateOperation<>(assertNotNull(namespace),
+                assertNotNull(toBsonDocumentList(pipeline)), codecRegistry.get(resultClass), aggregationLevel,
                 maxAdaptiveRetriesSetting)
                 .retryReads(retryReads)
                 .allowDiskUse(allowDiskUse)
@@ -334,8 +333,8 @@ public final class Operations<T> {
             final Boolean allowDiskUse, final Boolean bypassDocumentValidation, final Collation collation, @Nullable final Bson hint,
             @Nullable final String hintString, final BsonValue comment, final Bson variables, final AggregationLevel aggregationLevel,
             final Document overridingCommandOptions) {
-        return new AggregateToCollectionOperation(Assertions.assertNotNull(namespace),
-                Assertions.assertNotNull(toBsonDocumentList(pipeline)), readConcern, writeConcern, aggregationLevel,
+        return new AggregateToCollectionOperation(assertNotNull(namespace),
+                assertNotNull(toBsonDocumentList(pipeline)), readConcern, writeConcern, aggregationLevel,
                 isRetryWrites(), maxAdaptiveRetriesSetting)
                 .allowDiskUse(allowDiskUse)
                 .bypassDocumentValidation(bypassDocumentValidation)

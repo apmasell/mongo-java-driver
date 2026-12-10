@@ -16,7 +16,6 @@
 
 package org.mongodb.scala
 
-import com.mongodb.annotations.{ Alpha, Reason }
 import com.mongodb.client.model.DropCollectionOptions
 
 import java.util

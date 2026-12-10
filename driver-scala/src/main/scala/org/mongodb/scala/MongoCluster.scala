@@ -16,7 +16,6 @@
 
 package org.mongodb.scala
 
-import com.mongodb.annotations.{ Alpha, Reason }
 import com.mongodb.{ ReadConcern, ReadPreference, WriteConcern }
 import com.mongodb.reactivestreams.client.{ MongoCluster => JMongoCluster }
 import org.bson.codecs.configuration.CodecRegistry
