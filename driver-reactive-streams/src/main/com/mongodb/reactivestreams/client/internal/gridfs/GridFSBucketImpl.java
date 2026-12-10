@@ -218,7 +218,7 @@ public final class GridFSBucketImpl implements GridFSBucket {
     public GridFSDownloadPublisher downloadToPublisher(final BsonValue id) {
 
         Supplier<GridFSFindPublisher> findPublisherCreator =
-                () -> createGridFSFindPublisher(filesCollection, null, GridFSFilters.eq("_id", id), null);
+                () -> createGridFSFindPublisher(filesCollection, null, GridFSFilters.eq("_id", id));
         return createGridFSDownloadPublisher(chunksCollection, null, findPublisherCreator);
     }
 
@@ -242,7 +242,7 @@ public final class GridFSBucketImpl implements GridFSBucket {
     @Override
     public GridFSDownloadPublisher downloadToPublisher(final ClientSession clientSession, final BsonValue id) {
         Supplier<GridFSFindPublisher> findPublisherCreator =
-                () -> createGridFSFindPublisher(filesCollection, clientSession, GridFSFilters.eq("_id", id), null);
+                () -> createGridFSFindPublisher(filesCollection, clientSession, GridFSFilters.eq("_id", id));
         return createGridFSDownloadPublisher(chunksCollection, notNull("clientSession", clientSession), findPublisherCreator);
     }
 

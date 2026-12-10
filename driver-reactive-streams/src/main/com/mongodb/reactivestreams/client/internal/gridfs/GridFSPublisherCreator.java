@@ -116,7 +116,7 @@ public final class GridFSPublisherCreator {
             sort = -1;
         }
 
-        return createGridFSFindPublisher(filesCollection, clientSession, new Document("filename", filename), null)
+        return createGridFSFindPublisher(filesCollection, clientSession, new Document("filename", filename))
                 .skip(skip)
                 .sort(new Document("uploadDate", sort));
     }
