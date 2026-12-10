@@ -367,8 +367,7 @@ final class AsyncOperationHelper {
         return (result, connection) -> {
             assertNotNull(result);
             throwOnWriteConcernError(result, connection.getDescription().getServerAddress(),
-                    connection.getDescription().getMaxWireVersion(),
-                    timeoutContext);
+                    connection.getDescription().getMaxWireVersion());
             return null;
         };
     }

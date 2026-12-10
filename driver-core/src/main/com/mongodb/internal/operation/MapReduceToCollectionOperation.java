@@ -254,7 +254,7 @@ public class MapReduceToCollectionOperation implements WriteOperation<MapReduceS
     private CommandWriteTransformer<BsonDocument, MapReduceStatistics> transformer(final TimeoutContext timeoutContext) {
         return (result, connection) -> {
             throwOnWriteConcernError(result, connection.getDescription().getServerAddress(),
-                    connection.getDescription().getMaxWireVersion(), timeoutContext);
+                    connection.getDescription().getMaxWireVersion());
             return MapReduceHelper.createStatistics(result);
         };
     }
@@ -262,7 +262,7 @@ public class MapReduceToCollectionOperation implements WriteOperation<MapReduceS
     private CommandWriteTransformerAsync<BsonDocument, MapReduceStatistics> transformerAsync(final TimeoutContext timeoutContext) {
         return (result, connection) -> {
             throwOnWriteConcernError(result, connection.getDescription().getServerAddress(),
-                    connection.getDescription().getMaxWireVersion(), timeoutContext);
+                    connection.getDescription().getMaxWireVersion());
             return MapReduceHelper.createStatistics(result);
         };
     }

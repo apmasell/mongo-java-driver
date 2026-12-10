@@ -28,7 +28,6 @@ import com.mongodb.MongoSocketClosedException;
 import com.mongodb.MongoSocketReadException;
 import com.mongodb.MongoSocketReadTimeoutException;
 import com.mongodb.MongoSocketWriteException;
-import com.mongodb.MongoSocketWriteTimeoutException;
 import com.mongodb.ServerAddress;
 import com.mongodb.annotations.NotThreadSafe;
 import com.mongodb.connection.AsyncCompletionHandler;
@@ -608,13 +607,13 @@ public class InternalStreamConnection implements InternalConnection {
             updateSessionContext(operationContext.getSessionContext(), responseBuffers);
             if (!isCommandOk(responseBuffers)) {
                 throw getCommandFailureException(responseBuffers.getResponseDocument(responseTo,
-                        new BsonDocumentCodec()), description.getServerAddress(), operationContext.getTimeoutContext());
+                        new BsonDocumentCodec()), description.getServerAddress());
             }
 
             commandEventSender.sendSucceededEvent(responseBuffers);
             commandSuccessful = true;
 
-            T commandResult = getCommandResult(decoder, responseBuffers, responseTo, operationContext.getTimeoutContext());
+            T commandResult = getCommandResult(decoder, responseBuffers, responseTo);
             hasMoreToCome = responseBuffers.getReplyHeader().hasMoreToCome();
             if (hasMoreToCome) {
                 responseTo = responseBuffers.getReplyHeader().getRequestId();
@@ -812,12 +811,12 @@ public class InternalStreamConnection implements InternalConnection {
                         if (!commandOk) {
                             throw getCommandFailureException(
                                     responseBuffers.getResponseDocument(messageId, new BsonDocumentCodec()),
-                                    description.getServerAddress(), operationContext.getTimeoutContext());
+                                    description.getServerAddress());
                         }
                         commandEventSender.sendSucceededEvent(responseBuffers);
                         commandSuccessful = true;
 
-                        commandResult = getCommandResult(decoder, responseBuffers, messageId, operationContext.getTimeoutContext());
+                        commandResult = getCommandResult(decoder, responseBuffers, messageId);
                     } catch (Throwable localThrowable) {
                         failure = localThrowable;
                     } finally {
@@ -852,12 +851,10 @@ public class InternalStreamConnection implements InternalConnection {
 
     private <T> T getCommandResult(final Decoder<T> decoder,
                                    final ResponseBuffers responseBuffers,
-                                   final int messageId,
-                                   final TimeoutContext timeoutContext) {
+                                   final int messageId) {
         T result = new ReplyMessage<>(responseBuffers, decoder, messageId).getDocument();
         MongoException writeConcernBasedError = createSpecialWriteConcernException(responseBuffers,
-                description.getServerAddress(),
-                timeoutContext);
+                description.getServerAddress());
         if (writeConcernBasedError != null) {
             throw new MongoWriteConcernWithResponseException(writeConcernBasedError, result);
         }
@@ -874,7 +871,7 @@ public class InternalStreamConnection implements InternalConnection {
             stream.write(byteBuffers, operationContext);
         } catch (Throwable t) {
             close();
-            throwTranslatedWriteException(t, operationContext);
+            throwTranslatedWriteException(t);
         }
     }
 
@@ -895,7 +892,7 @@ public class InternalStreamConnection implements InternalConnection {
         }, Throwable.class, (t, c) -> {
             try {
                 close();
-                throwTranslatedWriteException(t, operationContext);
+                throwTranslatedWriteException(t);
             } catch (Throwable translatedException) {
                 c.completeExceptionally(translatedException);
             }
@@ -948,12 +945,12 @@ public class InternalStreamConnection implements InternalConnection {
                 @Override
                 public void failed(final Throwable t) {
                     close();
-                    callback.onResult(null, mapUnlessError(t, e -> translateReadException(e, operationContext)));
+                    callback.onResult(null, mapUnlessError(t, e -> translateReadException(e)));
                 }
             });
         } catch (Throwable t) {
             close();
-            callback.onResult(null, mapUnlessError(t, e -> translateReadException(e, operationContext)));
+            callback.onResult(null, mapUnlessError(t, this::translateReadException));
         }
     }
 
@@ -977,7 +974,7 @@ public class InternalStreamConnection implements InternalConnection {
         }
     }
 
-    private void throwTranslatedWriteException(final Throwable e, final OperationContext operationContext) {
+    private void throwTranslatedWriteException(final Throwable e) {
         rethrowIfError(e);
 
         if (e instanceof MongoException) {
@@ -993,11 +990,7 @@ public class InternalStreamConnection implements InternalConnection {
         }
     }
 
-    private MongoSocketWriteTimeoutException createWriteTimeoutException(final SocketTimeoutException e) {
-        return new MongoSocketWriteTimeoutException("Timeout while sending message", getServerAddress(), e);
-    }
-
-    private MongoException translateReadException(final Throwable e, final OperationContext operationContext) {
+    private MongoException translateReadException(final Throwable e) {
         if (e instanceof MongoException) {
             return (MongoException) e;
         }
@@ -1062,7 +1055,7 @@ public class InternalStreamConnection implements InternalConnection {
             }
             close();
             rethrowIfError(t);
-            throw translateReadException(t, operationContext);
+            throw translateReadException(t);
         }
     }
 
