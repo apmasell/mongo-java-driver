@@ -190,7 +190,7 @@ public class TimeoutSettings {
 
     @Nullable
     public Long getTimeoutMS() {
-        return timeoutMS;
+        return null;
     }
 
     public long getMaxAwaitTimeMS() {
