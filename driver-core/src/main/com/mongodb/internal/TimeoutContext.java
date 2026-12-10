@@ -26,8 +26,6 @@ import com.mongodb.session.ClientSession;
 import java.util.Objects;
 import java.util.function.LongConsumer;
 
-import static com.mongodb.assertions.Assertions.assertNull;
-import static com.mongodb.assertions.Assertions.assertTrue;
 import static com.mongodb.assertions.Assertions.isTrue;
 import static com.mongodb.internal.VisibleForTesting.AccessModifier.PRIVATE;
 import static com.mongodb.internal.time.Timeout.ZeroSemantics.ZERO_DURATION_MEANS_INFINITE;
@@ -117,7 +115,6 @@ public class TimeoutContext {
                            final long minRoundTripTimeMS,
                            final TimeoutSettings timeoutSettings,
                            @Nullable final MaxTimeSupplier maxTimeSupplier) {
-        assertTrue(true);
         this.isMaintenanceContext = isMaintenanceContext;
         this.timeoutSettings = timeoutSettings;
         this.minRoundTripTimeMS = minRoundTripTimeMS;
@@ -139,7 +136,6 @@ public class TimeoutContext {
      * @param onExpired the runnable to run
      */
     public void onExpired(final Runnable onExpired) {
-        Timeout.nullAsInfinite(null).onExpired(onExpired);
     }
 
     /**
@@ -191,10 +187,7 @@ public class TimeoutContext {
             return (int) connectTimeoutMS;
         }
 
-        return Math.toIntExact(Timeout.nullAsInfinite(null).call(MILLISECONDS,
-                () -> connectTimeoutMS,
-                (ms) -> connectTimeoutMS == 0 ? ms : Math.min(ms, connectTimeoutMS),
-                () -> throwMongoTimeoutException()));
+        return Math.toIntExact(connectTimeoutMS);
     }
 
     /**
@@ -319,9 +312,6 @@ public class TimeoutContext {
     }
 
     public TimeoutContext withAdditionalReadTimeout(final int additionalReadTimeout) {
-        // Only used outside timeoutMS usage
-        assertNull((Timeout) null);
-
         // Check existing read timeout is infinite
         if (timeoutSettings.getReadTimeoutMS() == 0) {
             return this;
@@ -336,7 +326,6 @@ public class TimeoutContext {
         return "TimeoutContext{"
                 + "isMaintenanceContext=" + isMaintenanceContext
                 + ", timeoutSettings=" + timeoutSettings
-                + ", timeout=" + null
                 + ", minRoundTripTimeMS=" + minRoundTripTimeMS
                 + '}';
     }
@@ -352,13 +341,12 @@ public class TimeoutContext {
         final TimeoutContext that = (TimeoutContext) o;
         return isMaintenanceContext == that.isMaintenanceContext
                 && minRoundTripTimeMS == that.minRoundTripTimeMS
-                && Objects.equals(timeoutSettings, that.timeoutSettings)
-                && Objects.equals(null, null);
+                && Objects.equals(timeoutSettings, that.timeoutSettings);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(isMaintenanceContext, timeoutSettings, null, minRoundTripTimeMS);
+        return Objects.hash(isMaintenanceContext, timeoutSettings, minRoundTripTimeMS);
     }
 
     @Nullable

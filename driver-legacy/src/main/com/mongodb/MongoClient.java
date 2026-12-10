@@ -867,7 +867,7 @@ public class MongoClient implements Closeable {
 
                 ReadWriteBinding binding = new SingleServerBinding(delegate.getCluster(), cur.serverCursor.getAddress());
                 try {
-                    OperationContext serverSelectionOperationContext = operationContext.withOverride(TimeoutContext::withComputedServerSelectionTimeout);
+                    OperationContext serverSelectionOperationContext = operationContext;
                     ConnectionSource source = binding.getReadConnectionSource(serverSelectionOperationContext);
                     try {
                         Connection connection = source.getConnection(serverSelectionOperationContext);
