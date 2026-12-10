@@ -22,7 +22,6 @@ import com.mongodb.internal.TimeoutContext;
 import com.mongodb.internal.time.Timeout;
 import com.mongodb.lang.Nullable;
 
-import static com.mongodb.internal.TimeoutContext.DEFAULT_TIMEOUT_MESSAGE;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 /**
@@ -45,11 +44,6 @@ public final class TimeoutHelper {
         return collection;
     }
 
-    public static <T> MongoCollection<T> collectionWithTimeout(final MongoCollection<T> collection,
-                                                               @Nullable final Timeout timeout) {
-        return collectionWithTimeout(collection, DEFAULT_TIMEOUT_MESSAGE, timeout);
-    }
-
     public static MongoDatabase databaseWithTimeout(final MongoDatabase database,
                                                     final String message,
                                                     @Nullable final Timeout timeout) {
@@ -60,11 +54,6 @@ public final class TimeoutHelper {
                     () -> TimeoutContext.throwMongoTimeoutException(message));
         }
         return database;
-    }
-
-    public static MongoDatabase databaseWithTimeout(final MongoDatabase database,
-                                                    @Nullable final Timeout timeout) {
-        return databaseWithTimeout(database, DEFAULT_TIMEOUT_MESSAGE, timeout);
     }
 
 }

@@ -21,9 +21,7 @@ import com.mongodb.client.ClientSession;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
-import com.mongodb.client.cursor.TimeoutMode;
 import com.mongodb.client.gridfs.model.GridFSFile;
-import com.mongodb.client.internal.TimeoutHelper;
 import com.mongodb.internal.time.Timeout;
 import com.mongodb.lang.Nullable;
 import org.bson.BsonBinary;
@@ -61,8 +59,6 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
     private long currentPosition;
     private byte[] buffer = null;
     private long markPosition;
-    @Nullable
-    private final Timeout timeout = null;
     private final ReentrantLock closeLock = new ReentrantLock();
     private final ReentrantLock cursorLock = new ReentrantLock();
     private boolean closed = false;
@@ -213,7 +209,7 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
     }
 
     private void checkTimeout() {
-        Timeout.onExistsAndExpired(timeout, () -> {
+        Timeout.onExistsAndExpired(null, () -> {
             throw createMongoTimeoutException(TIMEOUT_MESSAGE);
         });
     }
@@ -259,12 +255,9 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
         BsonDocument filter = GridFSFilters.eq("files_id", fileId)
                 .append("n", new BsonDocument("$gte", new BsonInt32(startChunkIndex)));
         if (clientSession != null) {
-            findIterable = withNullableTimeout(chunksCollection, timeout).find(clientSession, filter);
+            findIterable = chunksCollection.find(clientSession, filter);
         } else {
-            findIterable =  withNullableTimeout(chunksCollection, timeout).find(filter);
-        }
-        if (timeout != null){
-             findIterable.timeoutMode(TimeoutMode.CURSOR_LIFETIME);
+            findIterable =  chunksCollection.find(filter);
         }
         return findIterable.batchSize(batchSize)
                 .sort(new BsonDocument("n", new BsonInt32(1))).iterator();
@@ -305,10 +298,5 @@ class GridFSDownloadStreamImpl extends GridFSDownloadStream {
 
     private byte[] getBuffer(final int chunkIndexToFetch) {
         return getBufferFromChunk(getChunk(chunkIndexToFetch), chunkIndexToFetch);
-    }
-
-    private <T> MongoCollection<T> withNullableTimeout(final MongoCollection<T> chunksCollection,
-                                                       @Nullable final Timeout timeout) {
-        return TimeoutHelper.collectionWithTimeout(chunksCollection, TIMEOUT_MESSAGE, timeout);
     }
 }
