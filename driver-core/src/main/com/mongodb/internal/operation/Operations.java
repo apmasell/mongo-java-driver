@@ -135,11 +135,7 @@ public final class Operations<T> {
         this.maxAdaptiveRetriesSetting = maxAdaptiveRetriesSetting;
         this.timeoutSettings = timeoutSettings;
 
-        WriteConcern writeConcernToUse = writeConcern;
-        if (timeoutSettings.getTimeoutMS() != null) {
-            writeConcernToUse = assertNotNull(WriteConcernHelper.cloneWithoutTimeout(writeConcern));
-        }
-        this.writeConcern = writeConcernToUse;
+        this.writeConcern = writeConcern;
     }
 
     @Nullable
