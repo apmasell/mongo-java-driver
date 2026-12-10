@@ -100,8 +100,7 @@ public final class GridFSPublisherCreator {
             final MongoCollection<GridFSFile> filesCollection,
             @Nullable final ClientSession clientSession,
             final String filename,
-            final GridFSDownloadOptions options,
-            @Nullable final Timeout timeout) {
+            final GridFSDownloadOptions options) {
         notNull("filesCollection", filesCollection);
         notNull("filename", filename);
         notNull("options", options);
@@ -117,7 +116,7 @@ public final class GridFSPublisherCreator {
             sort = -1;
         }
 
-        return createGridFSFindPublisher(filesCollection, clientSession, new Document("filename", filename), timeout)
+        return createGridFSFindPublisher(filesCollection, clientSession, new Document("filename", filename), null)
                 .skip(skip)
                 .sort(new Document("uploadDate", sort));
     }
@@ -157,9 +156,6 @@ public final class GridFSPublisherCreator {
         }
         if (filter != null) {
             publisher = publisher.filter(filter);
-        }
-        if (null != null) {
-            publisher.timeoutMode(TimeoutMode.CURSOR_LIFETIME);
         }
         return publisher;
     }
